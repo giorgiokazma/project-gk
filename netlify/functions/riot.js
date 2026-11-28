@@ -10,21 +10,24 @@ exports.handler = async function (event) {
     const gameName = (params.gameName || "GiorgioKazma").trim();
     const tagLine = (params.tagLine || "GK26").trim().replace("#", "");
     const region = (params.region || "la2").trim();
-    const apikey = (params.apiKey || "").trim();
 
-    if (!apikey || !apikey.startsWith("RGAPI-")) {
+    const apiKey = (process.env.RIOT_API_KEY || "").trim();
+
+    if (!apiKey || !apiKey.startsWith("RGAPI-")) {
       return {
         statusCode: 400,
         headers,
-        body: JSON.stringify({ error: "API Key inválida o faltante (debe comenzar con RGAPI-)." })
+        body: JSON.stringify({ error: "La variable RIOT_API_KEY falta o es inválida en Netlify." })
       };
     }
 
     const riotFetch = async (url) => {
-      const res = await fetch(url, { headers: { "X-Riot-Token": apikey } });
+      const res = await fetch(url, { headers: { "X-Riot-Token": apiKey } });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const msg = data?.status?.message || `Error HTTP ${res.status}`;
+        const msg = res.status === 403
+          ? "La API Key de Riot caducó en Netlify (403)."
+          : (data?.status?.message || `Error HTTP ${res.status}`);
         const err = new Error(msg);
         err.status = res.status;
         throw err;
@@ -38,7 +41,7 @@ exports.handler = async function (event) {
 
     const [summoner, masteries, matchIds] = await Promise.all([
       riotFetch(`https://${region}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/${puuid}`),
-      riotFetch(`https://${region}.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/top?count=3`),
+      riotFetch(`https://${region}.api.riotgames.com/lol/champion-mastery/v4/champion-masteries/by-puuid/${puuid}/top?count=15`),
       riotFetch(`https://americas.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=8`)
     ]);
 
@@ -57,7 +60,7 @@ exports.handler = async function (event) {
       else { riftMatches++; riftSeconds += dur; }
 
       const participant = (m.info.participants || []).find((p) => p.puuid === puuid);
-      if (participant && participant.pentakills) { pentakills += participant.pentakills; }
+      if (participant && participant.pentaKills) { pentakills += participant.pentaKills; }
     });
 
     return {
@@ -77,7 +80,6 @@ exports.handler = async function (event) {
         }
       })
     };
-
   } catch (err) {
     return {
       statusCode: err.status || 500,
