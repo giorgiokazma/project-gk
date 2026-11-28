@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project GK - MVP Oficial Riot API</title>
+  <title>Project GK - Red Social LoL</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- LIBRERÍA SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -18,12 +17,7 @@
   <!-- PANEL DE CONEXIÓN EN TIEMPO REAL -->
   <div class="w-full max-w-md mb-3 bg-slate-900/95 p-3.5 rounded-2xl border border-amber-500/30 shadow-lg">
     <div class="flex items-center justify-between mb-2">
-      <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">⚡ Conexión Directa a la Nube (Riot + Supabase)</span>
-      <button onclick="document.getElementById('api-key-box').classList.toggle('hidden')" class="text-[10px] text-slate-400 hover:text-amber-300 underline">API Key Riot</button>
-    </div>
-
-    <div id="api-key-box" class="hidden mb-2.5">
-      <input id="input-api-key" type="text" value="RGAPI-c271bee8-ff22-4dfb-990b-66faf046f280" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-amber-300 font-mono focus:outline-none" />
+      <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">⚡ Conexión Global (Riot + Supabase)</span>
     </div>
 
     <div class="flex gap-1.5">
@@ -57,8 +51,17 @@
         <span id="profile-level" class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-950 text-amber-400 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-500/40 whitespace-nowrap shadow">LVL --</span>
       </div>
       <div class="mt-3">
-        <h1 id="profile-name" class="text-2xl font-extrabold text-white tracking-tight">Cargando...</h1>
-        <p id="profile-bio" class="text-xs text-slate-400 mt-0.5">Sincroniza para ver un perfil</p>
+        <h1 id="profile-name" class="text-2xl font-extrabold text-white tracking-tight">Project GK</h1>
+        <p id="profile-bio" class="text-xs text-slate-400 mt-0.5">Sincroniza un Riot ID para cargar su vitrina</p>
+      </div>
+
+      <!-- PUBLICACIÓN OPCIONAL EN EL MURO -->
+      <div id="publish-box" class="hidden mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+        <div class="flex gap-2">
+          <input id="feed-note-input" type="text" maxlength="140" placeholder="Agrega un comentario opcional..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none" />
+          <button onclick="publishToFeed()" id="btn-publish" class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs whitespace-nowrap transition-all">Publicar</button>
+        </div>
+        <p id="publish-status" class="text-[10px] text-slate-400 mt-1.5">Comparte este perfil en El Muro solo si quieres.</p>
       </div>
     </div>
 
@@ -154,15 +157,26 @@
     <div class="flex justify-between items-center mb-4">
       <h1 class="text-2xl font-extrabold text-white">La Arena • Global</h1>
     </div>
-    <div class="mb-5">
-      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Filtrar Ranking por:</label>
-      <select id="leaderboard-metric" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-bold text-white focus:outline-none">
-        <option value="maestria">Mayor Maestría (Campeón Main)</option>
-        <option value="pentakills">Más Pentakills (Muestra Reciente)</option>
-        <option value="horas_total">Más Horas Jugadas (Muestra Reciente)</option>
-        <option value="partidas_aram">Más Partidas ARAM (Muestra Reciente)</option>
-      </select>
+
+    <div class="space-y-3 mb-5">
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Filtrar Ranking por:</label>
+        <select id="leaderboard-metric" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-bold text-white focus:outline-none">
+          <option value="maestria">Mayor Maestría</option>
+          <option value="pentakills">Más Pentakills (Muestra Reciente)</option>
+          <option value="horas_total">Más Horas Jugadas (Muestra Reciente)</option>
+          <option value="partidas_aram">Más Partidas ARAM (Muestra Reciente)</option>
+        </select>
+      </div>
+
+      <div id="champ-filter-box">
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1.5">Campeón específico:</label>
+        <select id="leaderboard-champ" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl p-3 text-xs font-bold text-white focus:outline-none">
+          <option value="ALL">Todos los campeones (Top Main)</option>
+        </select>
+      </div>
     </div>
+
     <div id="leaderboard-list" class="space-y-3">
       <p class="text-xs text-slate-400 text-center py-4">Buscando jugadores en la nube...</p>
     </div>
@@ -179,38 +193,110 @@
   </div>
 
   <script>
-    // 1. INICIALIZAR SUPABASE CON VARIABLE SEGURA 'db'
+    // 1. INICIALIZAR SUPABASE
     const supabaseUrl = 'https://skbldoljazqzgybvlybp.supabase.co';
     const supabaseKey = 'sb_publishable_ktkzsIAjh8gXWQnt519qjg_GlixCYl4';
     const db = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-    // 2. DESCARGAR Y RENDERIZAR RANKINGS
+    let currentSyncedPlayer = null;
+
+    // 2. CARGAR LISTA DE CAMPEONES DISPONIBLES EN LA BASE DE DATOS
+    async function loadChampionFilterOptions() {
+      const select = document.getElementById('leaderboard-champ');
+      const previousVal = select.value;
+
+      const { data, error } = await db.from('gk_masteries').select('champion_name');
+      if (error || !data) return;
+
+      const uniqueChamps = [...new Set(data.map(row => row.champion_name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+      select.innerHTML = '<option value="ALL">Todos los campeones (Top Main)</option>';
+      uniqueChamps.forEach(champ => {
+        const opt = document.createElement('option');
+        opt.value = champ;
+        opt.textContent = champ;
+        select.appendChild(opt);
+      });
+
+      if (uniqueChamps.includes(previousVal)) {
+        select.value = previousVal;
+      }
+    }
+
+    // 3. DESCARGAR Y RENDERIZAR RANKINGS
     async function renderLeaderboard() {
       const container = document.getElementById('leaderboard-list');
       const metric = document.getElementById('leaderboard-metric').value;
+      const champFilterBox = document.getElementById('champ-filter-box');
+      const selectedChamp = document.getElementById('leaderboard-champ').value;
 
+      if (metric === 'maestria') {
+        champFilterBox.classList.remove('hidden');
+      } else {
+        champFilterBox.classList.add('hidden');
+      }
+
+      // CASO A: Ranking filtrado por un campeón específico (Top 15 de cada jugador)
+      if (metric === 'maestria' && selectedChamp !== 'ALL') {
+        const { data: rows, error } = await db
+          .from('gk_masteries')
+          .select('champion_name, champion_level, champion_points, riot_id, gk_players(name, tag, avatar)')
+          .eq('champion_name', selectedChamp)
+          .order('champion_points', { ascending: false });
+
+        if (error || !rows || rows.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aún no hay jugadores registrados con ${selectedChamp}.</p>`;
+          return;
+        }
+
+        container.innerHTML = '';
+        rows.forEach((m, i) => {
+          const pName = m.gk_players?.name || m.riot_id;
+          const pAvatar = m.gk_players?.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+          const ptsDisplay = (m.champion_points || 0).toLocaleString('es-CL');
+
+          container.innerHTML += `
+            <div class="p-4 rounded-2xl bg-slate-900 border ${i === 0 ? 'border-amber-400/60' : 'border-slate-800'} flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
+                <img src="${pAvatar}" class="w-11 h-11 rounded-full border border-slate-700">
+                <div>
+                  <div class="font-extrabold text-white text-sm">${pName}</div>
+                  <div class="text-[11px] text-amber-300">${m.champion_name} • Nivel ${m.champion_level}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${ptsDisplay}</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400">Pts Maestría</div>
+              </div>
+            </div>`;
+        });
+        return;
+      }
+
+      // CASO B: Ranking general de jugadores
       const { data: board, error } = await db.from('gk_players').select('*');
 
       if (error || !board || board.length === 0) {
         container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">La arena está vacía. ¡Sincroniza al primer jugador!</p>';
         return;
       }
-      
+
       container.innerHTML = '';
-      
+
       board.sort((a, b) => {
-        if (metric === 'pentakills') return b.pentakills - a.pentakills;
-        if (metric === 'horas_total') return b.horas - a.horas;
-        if (metric === 'partidas_aram') return b.aram - a.aram;
-        return b.pts - a.pts; 
+        if (metric === 'pentakills') return (b.pentakills || 0) - (a.pentakills || 0);
+        if (metric === 'horas_total') return (b.horas || 0) - (a.horas || 0);
+        if (metric === 'partidas_aram') return (b.aram || 0) - (a.aram || 0);
+        return (b.pts || 0) - (a.pts || 0);
       });
 
       board.forEach((p, i) => {
         let valDisplay = '', valLabel = '';
-        if (metric === 'pentakills') { valDisplay = p.pentakills; valLabel = 'Pentakills'; }
-        else if (metric === 'horas_total') { valDisplay = p.horas + 'h'; valLabel = 'Horas Reales'; }
-        else if (metric === 'partidas_aram') { valDisplay = p.aram; valLabel = 'Partidas ARAM'; }
-        else { valDisplay = p.pts.toLocaleString('es-CL'); valLabel = 'Pts Maestría'; }
+        if (metric === 'pentakills') { valDisplay = p.pentakills || 0; valLabel = 'Pentakills'; }
+        else if (metric === 'horas_total') { valDisplay = (p.horas || 0) + 'h'; valLabel = 'Horas Reales'; }
+        else if (metric === 'partidas_aram') { valDisplay = p.aram || 0; valLabel = 'Partidas ARAM'; }
+        else { valDisplay = (p.pts || 0).toLocaleString('es-CL'); valLabel = 'Pts Maestría'; }
 
         container.innerHTML += `
           <div class="p-4 rounded-2xl bg-slate-900 border ${i === 0 ? 'border-amber-400/60' : 'border-slate-800'} flex items-center justify-between">
@@ -230,20 +316,21 @@
       });
     }
 
-    // 3. DESCARGAR Y RENDERIZAR EL MURO
+    // 4. DESCARGAR Y RENDERIZAR EL MURO
     async function renderFeed() {
       const container = document.getElementById('feed-container');
       const { data: feed, error } = await db.from('gk_feed').select('*').order('created_at', { ascending: false }).limit(15);
 
       if (error || !feed || feed.length === 0) {
-          container.innerHTML = '<div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800"><div class="text-xs text-slate-200 text-center py-2">El muro está vacío. ¡Sincroniza un perfil para crear historia!</div></div>';
-          return;
+        container.innerHTML = '<div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800"><div class="text-xs text-slate-200 text-center py-2">El muro está vacío. ¡Publica el primer hito desde La Vitrina!</div></div>';
+        return;
       }
       container.innerHTML = '';
 
       feed.forEach(post => {
         const postDate = new Date(post.created_at);
-        const timeString = postDate.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = postDate.toLocaleDateString('es-CL', { day: '2-digit', month: 'short' });
+        const timeStr = postDate.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
 
         container.innerHTML += `
           <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
@@ -252,11 +339,11 @@
                 <img src="${post.avatar}" class="w-10 h-10 rounded-full border border-amber-400/40" />
                 <div>
                   <div class="font-extrabold text-white text-sm">${post.name}</div>
-                  <div class="text-[11px] text-slate-400">Hoy a las ${timeString}</div>
+                  <div class="text-[11px] text-slate-400">${dateStr} • ${timeStr}</div>
                 </div>
               </div>
               <span class="text-[9px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                Sincronización
+                Hito
               </span>
             </div>
             <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 text-xs text-slate-200 mb-3 leading-relaxed">
@@ -272,10 +359,10 @@
       });
     }
 
-    // 4. GUARDAR EN LA BASE DE DATOS Y EL FEED
+    // 5. GUARDAR JUGADOR Y SUS TOP 15 MAESTRÍAS (SIN SPAMEAR EL MURO)
     async function savePlayerData(player) {
       const riot_id = `${player.name}#${player.tag}`;
-      
+
       await db.from('gk_players').upsert({
         riot_id: riot_id,
         name: player.name,
@@ -285,29 +372,71 @@
         pts: player.pts,
         pentakills: player.pentakills,
         horas: player.horas,
-        aram: player.aram
+        aram: player.aram,
+        updated_at: new Date().toISOString()
       });
 
-      const msg = `Se conectó al radar oficial. Destaca con <span class="font-extrabold text-white">${player.pts.toLocaleString('es-CL')} pts</span> usando a <span class="font-extrabold text-amber-400">${player.mainChamp}</span> y acumula <span class="font-extrabold text-teal-400">${player.horas}h reales</span> jugadas recientemente.`;
-      
-      await db.from('gk_feed').insert({
-        name: player.name,
-        avatar: player.avatar,
-        message: msg
-      });
+      if (player.masteriesList && player.masteriesList.length > 0) {
+        const masteryRows = player.masteriesList.map(m => ({
+          riot_id: riot_id,
+          champion_id: m.championId,
+          champion_name: m.name,
+          champion_level: m.level,
+          champion_points: m.points,
+          updated_at: new Date().toISOString()
+        }));
+        await db.from('gk_masteries').upsert(masteryRows, { onConflict: 'riot_id,champion_id' });
+      }
 
-      renderLeaderboard();
-      renderFeed();
+      await loadChampionFilterOptions();
+      await renderLeaderboard();
     }
 
-    // 5. FLUJO CENTRAL: CONECTAR A RIOT API Y ENVIAR A SUPABASE
+    // 6. PUBLICAR OPCIONALMENTE EN EL MURO
+    async function publishToFeed() {
+      if (!currentSyncedPlayer) return;
+      const btn = document.getElementById('btn-publish');
+      const status = document.getElementById('publish-status');
+      const noteInput = document.getElementById('feed-note-input');
+      const rawNote = noteInput.value.trim();
+      const safeNote = rawNote.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      try {
+        btn.disabled = true;
+        btn.innerText = 'Publicando...';
+
+        const p = currentSyncedPlayer;
+        const noteBlock = safeNote ? `<div class="mb-2 text-white font-semibold">"${safeNote}"</div>` : '';
+        const msg = `${noteBlock}Destaca con <span class="font-extrabold text-white">${p.pts.toLocaleString('es-CL')} pts</span> usando a <span class="font-extrabold text-amber-400">${p.mainChamp}</span> y acumula <span class="font-extrabold text-teal-400">${p.horas}h reales</span> recientes.`;
+
+        const { error } = await db.from('gk_feed').insert({
+          name: p.name,
+          avatar: p.avatar,
+          message: msg
+        });
+
+        if (error) throw error;
+
+        noteInput.value = '';
+        status.className = 'text-[10px] text-teal-400 mt-1.5 font-bold';
+        status.innerText = '✅ Publicado en El Muro Global.';
+        btn.innerText = 'Publicado';
+        await renderFeed();
+      } catch (err) {
+        status.className = 'text-[10px] text-rose-400 mt-1.5 font-semibold';
+        status.innerText = '❌ Error al publicar: ' + err.message;
+        btn.disabled = false;
+        btn.innerText = 'Publicar';
+      }
+    }
+
+    // 7. FLUJO CENTRAL: RIOT API -> VITRINA + SUPABASE
     async function fetchRiotData() {
       const statusEl = document.getElementById('api-status');
       const btn = document.getElementById('btn-sync');
       const gameName = document.getElementById('input-game-name').value.trim();
       const tagLine = document.getElementById('input-tag-line').value.trim().replace('#', '');
       const region = document.getElementById('input-region').value;
-      const apiKey = document.getElementById('input-api-key').value.trim();
 
       try {
         btn.disabled = true;
@@ -322,7 +451,7 @@
         const champById = {};
         Object.values(champJson.data).forEach(c => { champById[c.key] = c; });
 
-        const query = new URLSearchParams({ gameName, tagLine, region, apiKey });
+        const query = new URLSearchParams({ gameName, tagLine, region });
         const res = await fetch(`/.netlify/functions/riot?${query.toString()}`);
         const data = await res.json();
 
@@ -338,12 +467,22 @@
         let mainChampName = '--';
         let ptsRaw = 0;
 
+        // Mapear Top 15 para la tabla gk_masteries
+        const masteriesList = masteries.map(m => {
+          const champ = champById[String(m.championId)];
+          return champ ? {
+            championId: m.championId,
+            name: champ.name,
+            level: m.championLevel,
+            points: m.championPoints
+          } : null;
+        }).filter(Boolean);
+
         if (masteries[0]) {
           const c1 = champById[String(masteries[0].championId)] || { id: 'Gangplank', name: 'Campeón', title: '' };
           mainChampName = c1.name;
           ptsRaw = masteries[0].championPoints;
           const splash1 = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c1.id}_0.jpg`;
-
           document.getElementById('profile-banner').style.backgroundImage = `url('${splash1}')`;
           document.getElementById('profile-bio').innerText = `Main ${c1.name} (Nivel ${data.summoner.summonerLevel})`;
           document.getElementById('hero-bg-img').src = splash1;
@@ -352,7 +491,6 @@
           document.getElementById('hero-title').innerText = c1.name;
           document.getElementById('hero-metric-val').innerText = ptsRaw.toLocaleString('es-CL');
         }
-
         if (masteries[1]) {
           const c2 = champById[String(masteries[1].championId)];
           if (c2) {
@@ -363,7 +501,6 @@
             document.getElementById('champ2-lvl').innerText = `Nivel ${masteries[1].championLevel}`;
           }
         }
-
         if (masteries[2]) {
           const c3 = champById[String(masteries[2].championId)];
           if (c3) {
@@ -381,9 +518,9 @@
         document.getElementById('stat4-val').innerText = data.stats.aramMatches;
 
         statusEl.className = 'text-[10px] text-teal-400 mt-2 font-bold';
-        statusEl.innerText = `✅ Sincronizado en la nube: ${data.account.gameName}`;
+        statusEl.innerText = `✅ Sincronizado: ${data.account.gameName} (${masteriesList.length} campeones guardados)`;
 
-        await savePlayerData({
+        currentSyncedPlayer = {
           name: data.account.gameName,
           tag: data.account.tagLine,
           avatar: avatarUrl,
@@ -391,8 +528,20 @@
           pts: ptsRaw,
           pentakills: data.stats.pentakills || 0,
           horas: parseFloat(data.stats.totalHours) || 0,
-          aram: data.stats.aramMatches || 0
-        });
+          aram: data.stats.aramMatches || 0,
+          masteriesList: masteriesList
+        };
+
+        // Mostrar caja de publicación opcional reiniciada para este perfil
+        document.getElementById('publish-box').classList.remove('hidden');
+        const pubBtn = document.getElementById('btn-publish');
+        pubBtn.disabled = false;
+        pubBtn.innerText = 'Publicar';
+        const pubStatus = document.getElementById('publish-status');
+        pubStatus.className = 'text-[10px] text-slate-400 mt-1.5';
+        pubStatus.innerText = 'Comparte este perfil en El Muro solo si quieres.';
+
+        await savePlayerData(currentSyncedPlayer);
 
       } catch (err) {
         statusEl.className = 'text-[10px] text-rose-400 mt-2 font-semibold';
@@ -412,9 +561,10 @@
       document.getElementById('tab-' + tab).className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition-all';
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderLeaderboard();
-      renderFeed();
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadChampionFilterOptions();
+      await renderLeaderboard();
+      await renderFeed();
     });
   </script>
 </body>
