@@ -46,9 +46,9 @@
           </select>
         </div>
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">País (Opcional)</label>
-          <select id="ob-country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400">
-            <option value="">Solo Global</option>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">País *</label>
+          <select id="ob-country" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400">
+            <option value="" disabled selected>Selecciona tu país...</option>
             <option value="Chile">🇨🇱 Chile</option>
             <option value="Argentina">🇦🇷 Argentina</option>
             <option value="México">🇲🇽 México</option>
@@ -271,7 +271,7 @@
       const riotId = `${canonicalName}#${canonicalTag}`;
       const avatarUrl = `https://ddragon.leagueoflegends.com/cdn/${version}/img/profileicon/${data.summoner.profileIconId}.png`;
       const summonerLevel = data.summoner.summonerLevel || 0;
-      const cleanCountry = country ? country.trim() : null;
+      const cleanCountry = country.trim();
 
       const masteries = data.masteries || [];
       const masteriesList = masteries.map(m => {
@@ -322,11 +322,12 @@
         gameName: canonicalName,
         tagLine: canonicalTag,
         region: region,
-        country: cleanCountry || '',
+        country: cleanCountry,
         mainChamp: top1.name
       };
 
       activeUser = savedSession;
+      viewedProfileRiotId = riotId;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(savedSession));
       updateTopBar();
       return savedSession;
@@ -341,9 +342,9 @@
       const btn = document.getElementById('ob-btn-submit');
       const status = document.getElementById('ob-status');
 
-      if (!gameName || !tagLine) {
+      if (!gameName || !tagLine || !country) {
         status.className = 'text-[11px] text-center text-rose-400';
-        status.textContent = 'Ingresa tu Riot ID y tu Tag para continuar.';
+        status.textContent = 'Completa Riot ID, Tag y País para continuar.';
         return;
       }
 
@@ -422,6 +423,11 @@
 
     async function refreshActiveUser() {
       if (!activeUser) return;
+      if (!activeUser.country) {
+        openOnboardingModal();
+        showToast('Selecciona tu país para actualizar tu cuenta.', true);
+        return;
+      }
       const btn = document.getElementById('topbar-btn-refresh');
       try {
         btn.disabled = true;
@@ -525,7 +531,7 @@
         countBadge.textContent = `${players.length} ${players.length === 1 ? 'jugador' : 'jugadores'}`;
         container.innerHTML = players.map((p, i) => {
           const isMe = activeUser && activeUser.riot_id === p.riot_id;
-          const subText = p.country ? formatCountryLabel(p.country) : 'Global';
+          const subText = p.country ? formatCountryLabel(p.country) : 'Sin país';
           return `
             <button onclick="openPlayerProfile('${encodeURIComponent(p.riot_id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
               <div class="flex items-center gap-3 min-w-0">
@@ -717,6 +723,7 @@
               country: existing.country || '',
               mainChamp: existing.main_champ || ''
             };
+            viewedProfileRiotId = existing.riot_id;
             showMainApp();
             await loadFilterOptions(activeUser.mainChamp, 'GLOBAL');
             setRankingMode('maestria', false);
