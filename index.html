@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project GK - Red Social LoL</title>
+  <title>Project GK</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,557 +14,725 @@
 </head>
 <body class="min-h-screen py-6 px-4 flex flex-col items-center">
 
-  <!-- PANEL DE CONEXIÓN EN TIEMPO REAL -->
-  <div class="w-full max-w-md mb-3 bg-slate-900/95 p-3.5 rounded-2xl border border-amber-500/30 shadow-lg">
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">⚡ Conexión Global (Riot + Supabase)</span>
+  <!-- PANTALLA DE BIENVENIDA / REGISTRO -->
+  <div id="screen-onboarding" class="w-full max-w-md mt-8 rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
+    <div class="text-center mb-6">
+      <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 text-amber-400 border border-amber-500/30 mb-3">Project GK • Beta</span>
+      <h1 class="text-2xl font-black text-white tracking-tight">Mide tu maestría real</h1>
+      <p class="text-xs text-slate-400 mt-1.5">Ingresa tu cuenta de League of Legends para ver tu puesto en el ranking con tu campeón principal.</p>
     </div>
 
-    <div class="flex gap-1.5">
-      <input id="input-game-name" type="text" placeholder="Riot ID" value="GiorgioKazma" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none" />
-      <input id="input-tag-line" type="text" placeholder="Tag" value="GK26" class="w-20 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-amber-400 uppercase focus:outline-none" />
-      <select id="input-region" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-slate-300">
-        <option value="la2" selected>LAS</option>
-        <option value="la1">LAN</option>
-        <option value="na1">NA</option>
-      </select>
-      <button onclick="fetchRiotData()" id="btn-sync" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition-all">Sincronizar</button>
-    </div>
-    <p id="api-status" class="text-[10px] text-amber-400 mt-2 font-semibold">Base de datos global en línea.</p>
-  </div>
-
-  <!-- NAVEGACIÓN -->
-  <div class="w-full max-w-md mb-5 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 flex gap-1 shadow-lg">
-    <button onclick="switchTab('vitrina')" id="tab-vitrina" class="flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition-all">1. La Vitrina</button>
-    <button onclick="switchTab('arena')" id="tab-arena" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition-all">2. Rankings</button>
-    <button onclick="switchTab('muro')" id="tab-muro" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition-all">3. El Muro</button>
-  </div>
-
-  <!-- PANTALLA 1: LA VITRINA -->
-  <div id="screen-vitrina" class="w-full max-w-md rounded-[2rem] overflow-hidden border border-amber-500/20 shadow-2xl bg-[#0b101e] relative">
-    <div id="profile-banner" class="relative h-28 bg-cover bg-center bg-slate-900">
-      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-[#0b101e]/70 to-[#0b101e]"></div>
-    </div>
-    <div class="px-6 pb-5 -mt-12 relative z-10 border-b border-slate-800/80">
-      <div class="relative w-24 h-24 rounded-full p-1 bg-gradient-to-b from-amber-400 via-amber-600 to-slate-900 shadow-xl">
-        <img id="profile-avatar" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png" class="w-full h-full rounded-full object-cover border-2 border-slate-950" />
-        <span id="profile-level" class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-950 text-amber-400 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-amber-500/40 whitespace-nowrap shadow">LVL --</span>
-      </div>
-      <div class="mt-3">
-        <h1 id="profile-name" class="text-2xl font-extrabold text-white tracking-tight">Project GK</h1>
-        <p id="profile-bio" class="text-xs text-slate-400 mt-0.5">Sincroniza un Riot ID para cargar su vitrina</p>
-      </div>
-
-      <!-- PUBLICACIÓN OPCIONAL EN EL MURO -->
-      <div id="publish-box" class="hidden mt-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-        <div class="flex gap-2">
-          <input id="feed-note-input" type="text" maxlength="140" placeholder="Agrega un comentario opcional..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none" />
-          <button onclick="publishToFeed()" id="btn-publish" class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs whitespace-nowrap transition-all">Publicar</button>
+    <div class="space-y-3">
+      <div class="flex gap-2">
+        <div class="flex-1">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Riot ID *</label>
+          <input id="ob-game-name" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
         </div>
-        <p id="publish-status" class="text-[10px] text-slate-400 mt-1.5">Comparte este perfil en El Muro solo si quieres.</p>
-      </div>
-    </div>
-
-    <div class="px-6 pt-5">
-      <div id="hero-showcase-card" class="relative rounded-2xl overflow-hidden hextech-border h-44 shadow-2xl bg-slate-900">
-        <img id="hero-bg-img" src="" class="absolute inset-0 w-full h-full object-cover object-top hidden" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/20"></div>
-        <div class="relative z-10 p-4 h-full flex flex-col justify-between">
-          <div class="flex justify-between items-start">
-            <span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">🏆 #1 EN CUENTA</span>
-            <span id="hero-badge-right" class="bg-slate-950/85 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40">--</span>
-          </div>
-          <div class="flex justify-between items-end gap-2">
-            <div>
-              <p class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Campeón Insignia</p>
-              <h2 id="hero-title" class="text-2xl font-black text-white leading-tight mt-0.5">--</h2>
-            </div>
-            <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl px-3.5 py-2 text-right">
-              <div id="hero-metric-val" class="text-lg font-black text-amber-400 leading-none">--</div>
-              <div class="text-[9px] font-bold text-slate-300 uppercase tracking-wider mt-1">Pts de Maestría</div>
-            </div>
-          </div>
+        <div class="w-24">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tag *</label>
+          <input id="ob-tag-line" type="text" placeholder="GK26" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-400 uppercase focus:outline-none focus:border-amber-400" />
         </div>
       </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Servidor *</label>
+          <select id="ob-region" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+            <option value="la2" selected>LAS</option>
+            <option value="la1">LAN</option>
+            <option value="na1">NA</option>
+            <option value="br1">BR</option>
+            <option value="euw1">EUW</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">País (Opcional)</label>
+          <select id="ob-country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400">
+            <option value="">Solo Global</option>
+            <option value="Chile">🇨🇱 Chile</option>
+            <option value="Argentina">🇦🇷 Argentina</option>
+            <option value="México">🇲🇽 México</option>
+            <option value="Colombia">🇨🇴 Colombia</option>
+            <option value="Perú">🇵🇪 Perú</option>
+            <option value="España">🇪🇸 España</option>
+            <option value="Estados Unidos">🇺🇸 Estados Unidos</option>
+            <option value="Uruguay">🇺🇾 Uruguay</option>
+            <option value="Ecuador">🇪🇨 Ecuador</option>
+            <option value="Venezuela">🇻🇪 Venezuela</option>
+            <option value="Bolivia">🇧🇴 Bolivia</option>
+            <option value="Paraguay">🇵🇾 Paraguay</option>
+            <option value="Brasil">🇧🇷 Brasil</option>
+            <option value="Costa Rica">🇨🇷 Costa Rica</option>
+            <option value="Panamá">🇵🇦 Panamá</option>
+            <option value="República Dominicana">🇩🇴 Rep. Dominicana</option>
+            <option value="Otro">🌐 Otro</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="handleOnboardingSubmit()" id="ob-btn-submit" class="w-full py-3 mt-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs tracking-wide transition-all">
+        Sincronizar y ver mi ranking
+      </button>
+
+      <p id="ob-status" class="text-[11px] text-center text-slate-400 min-h-[16px]"></p>
     </div>
 
-    <div class="px-6 pt-5">
-      <div class="grid grid-cols-2 gap-3">
-        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Tiempo Reciente</span>
-          <div id="stat1-val" class="text-2xl font-black text-white mt-1">--</div>
-          <div class="text-xs text-slate-400 font-medium mt-0.5">Horas Reales en LoL</div>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Combate</span>
-          <div id="stat2-val" class="text-2xl font-black text-white mt-1">--</div>
-          <div class="text-xs text-slate-400 font-medium mt-0.5">Pentakills (Muestra)</div>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Grieta</span>
-          <div id="stat3-val" class="text-2xl font-black text-white mt-1">--</div>
-          <div class="text-xs text-slate-400 font-medium mt-0.5">Horas en Grieta</div>
-        </div>
-        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Abismo</span>
-          <div id="stat4-val" class="text-2xl font-black text-white mt-1">--</div>
-          <div class="text-xs text-slate-400 font-medium mt-0.5">Partidas en ARAM</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="p-6 pt-5 pb-8 space-y-3.5">
-      <div class="relative rounded-2xl overflow-hidden border border-amber-500/30 h-32 bg-slate-900">
-        <img id="champ2-img" src="" class="absolute inset-0 w-full h-full object-cover object-center hidden" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
-        <div class="relative z-10 p-3.5 h-full flex flex-col justify-between">
-          <div class="flex justify-between items-start">
-            <span class="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-md">🏅 TOP #2 MAESTRÍA</span>
-            <span id="champ2-lvl" class="bg-slate-950/80 text-slate-200 text-[10px] font-bold px-2.5 py-0.5 rounded-md border border-slate-700">--</span>
-          </div>
-          <div class="flex justify-between items-end">
-            <h3 id="champ2-name" class="text-xl font-black text-white">--</h3>
-            <div class="bg-slate-950/85 border border-amber-500/30 rounded-xl px-3 py-1 text-right">
-              <div id="champ2-pts" class="text-sm font-black text-amber-400">--</div>
-              <div class="text-[8px] font-bold text-slate-300 uppercase">Pts de Maestría</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="relative rounded-2xl overflow-hidden border border-teal-500/30 h-32 bg-slate-900">
-        <img id="champ3-img" src="" class="absolute inset-0 w-full h-full object-cover object-center hidden" />
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent"></div>
-        <div class="relative z-10 p-3.5 h-full flex flex-col justify-between">
-          <div class="flex justify-between items-start">
-            <span class="bg-teal-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-0.5 rounded-md">🏅 TOP #3 MAESTRÍA</span>
-            <span id="champ3-lvl" class="bg-slate-950/80 text-slate-200 text-[10px] font-bold px-2.5 py-0.5 rounded-md border border-slate-700">--</span>
-          </div>
-          <div class="flex justify-between items-end">
-            <h3 id="champ3-name" class="text-xl font-black text-white">--</h3>
-            <div class="bg-slate-950/85 border border-teal-500/30 rounded-xl px-3 py-1 text-right">
-              <div id="champ3-pts" class="text-sm font-black text-teal-400">--</div>
-              <div class="text-[8px] font-bold text-slate-300 uppercase">Pts de Maestría</div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col items-center gap-2">
+      <button onclick="enterGuestMode()" id="ob-btn-guest" class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition-colors">
+        Explorar rankings sin ingresar mi cuenta →
+      </button>
+      <button onclick="closeOnboardingModal()" id="ob-btn-cancel" class="hidden text-xs font-semibold text-slate-500 hover:text-white transition-colors">
+        Cancelar y volver
+      </button>
     </div>
   </div>
 
-  <!-- PANTALLA 2: RANKINGS CON SUPABASE -->
-  <div id="screen-arena" class="hidden w-full max-w-md rounded-[2rem] overflow-hidden border border-slate-800 shadow-2xl bg-[#0b101e] p-6">
-    <div class="flex justify-between items-center mb-4">
-      <h1 class="text-2xl font-extrabold text-white">La Arena • Global</h1>
-    </div>
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-main" class="hidden w-full max-w-md flex flex-col items-center">
 
-    <div class="space-y-3 mb-5">
-      <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Filtrar Ranking por:</label>
-        <select id="leaderboard-metric" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs font-bold text-white focus:outline-none">
-          <option value="maestria">Mayor Maestría</option>
-          <option value="pentakills">Más Pentakills (Muestra Reciente)</option>
-          <option value="horas_total">Más Horas Jugadas (Muestra Reciente)</option>
-          <option value="partidas_aram">Más Partidas ARAM (Muestra Reciente)</option>
-        </select>
+    <!-- BARRA SUPERIOR COMPACTA -->
+    <div class="w-full mb-3 bg-slate-900/95 px-4 py-2.5 rounded-2xl border border-slate-800 flex items-center justify-between gap-2 shadow-lg">
+      <div class="min-w-0">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Project GK</div>
+        <div id="topbar-user-label" class="text-xs font-extrabold text-white truncate">Modo Explorador</div>
       </div>
-
-      <div id="champ-filter-box">
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1.5">Campeón específico:</label>
-        <select id="leaderboard-champ" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl p-3 text-xs font-bold text-white focus:outline-none">
-          <option value="ALL">Todos los campeones (Top Main)</option>
-        </select>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="refreshActiveUser()" id="topbar-btn-refresh" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-400 text-[11px] font-bold transition-all">Actualizar</button>
+        <button onclick="openOnboardingModal()" id="topbar-btn-switch" class="px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all">Ingresar cuenta</button>
       </div>
     </div>
+    <p id="global-toast" class="hidden w-full text-center text-[11px] font-semibold mb-3"></p>
 
-    <div id="leaderboard-list" class="space-y-3">
-      <p class="text-xs text-slate-400 text-center py-4">Buscando jugadores en la nube...</p>
+    <!-- NAVEGACIÓN PRINCIPAL (2 PESTAÑAS) -->
+    <div class="w-full mb-4 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 flex gap-1 shadow-lg">
+      <button onclick="switchTab('ranking')" id="tab-ranking" class="flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition-all">1. Rankings</button>
+      <button onclick="switchTab('perfil')" id="tab-perfil" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition-all">2. Perfil</button>
     </div>
-  </div>
 
-  <!-- PANTALLA 3: EL MURO CON SUPABASE -->
-  <div id="screen-muro" class="hidden w-full max-w-md rounded-[2rem] overflow-hidden border border-slate-800 shadow-2xl bg-[#0b101e] p-6">
-    <h1 class="text-2xl font-extrabold text-white mb-4">El Muro Global</h1>
-    <div id="feed-container" class="space-y-4">
-      <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-        <div class="text-xs text-slate-200 text-center py-2">Cargando publicaciones...</div>
+    <!-- PANTALLA 1: RANKINGS -->
+    <div id="screen-ranking" class="w-full rounded-[2rem] overflow-hidden border border-slate-800 shadow-2xl bg-[#0b101e] p-5">
+      <div class="flex justify-between items-center mb-4">
+        <h1 class="text-xl font-black text-white">Rankings</h1>
+        <span id="ranking-count-badge" class="text-[10px] font-bold text-slate-400 bg-slate-900 px-2.5 py-1 rounded-full border border-slate-800">0 jugadores</span>
       </div>
+
+      <!-- SELECTOR DE TIPO DE RANKING -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-4">
+        <button onclick="setRankingMode('maestria')" id="rank-mode-maestria" class="py-2 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all">Maestría por Campeón</button>
+        <button onclick="setRankingMode('nivel')" id="rank-mode-nivel" class="py-2 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Nivel de Invocador</button>
+      </div>
+
+      <!-- FILTROS -->
+      <div class="space-y-2.5 mb-5">
+        <div id="champ-filter-wrapper">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Campeón</label>
+          <select id="leaderboard-champ" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
+            <option value="">Cargando campeones...</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Alcance</label>
+          <select id="leaderboard-scope" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
+            <option value="GLOBAL">🌍 Global</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="leaderboard-list" class="space-y-2.5">
+        <p class="text-xs text-slate-400 text-center py-6">Cargando ranking...</p>
+      </div>
+    </div>
+
+    <!-- PANTALLA 2: PERFIL MINIMALISTA -->
+    <div id="screen-perfil" class="hidden w-full rounded-[2rem] overflow-hidden border border-amber-500/20 shadow-2xl bg-[#0b101e] relative">
+
+      <!-- ESTADO VACÍO -->
+      <div id="perfil-empty" class="hidden p-8 text-center">
+        <p class="text-sm font-bold text-white mb-1">Aún no has seleccionado un perfil</p>
+        <p class="text-xs text-slate-400 mb-4">Toca a cualquier jugador en Rankings o sincroniza tu propia cuenta.</p>
+        <button onclick="openOnboardingModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">Sincronizar mi cuenta</button>
+      </div>
+
+      <!-- CONTENIDO DEL PERFIL -->
+      <div id="perfil-content">
+        <div id="profile-banner" class="relative h-28 bg-cover bg-center bg-slate-900">
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-[#0b101e]/70 to-[#0b101e]"></div>
+          <button onclick="switchTab('ranking')" class="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full bg-slate-950/80 hover:bg-slate-900 text-[10px] font-bold text-slate-200 border border-slate-700/80 transition-all">← Ranking</button>
+        </div>
+
+        <div class="px-6 pb-5 -mt-12 relative z-10 border-b border-slate-800/80">
+          <div class="relative w-24 h-24 rounded-full p-1 bg-gradient-to-b from-amber-400 via-amber-600 to-slate-900 shadow-xl">
+            <img id="profile-avatar" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png" class="w-full h-full rounded-full object-cover border-2 border-slate-950" />
+          </div>
+          <div class="mt-3">
+            <h1 id="profile-name" class="text-2xl font-extrabold text-white tracking-tight">--</h1>
+            <p id="profile-bio" class="text-xs text-slate-400 mt-0.5">--</p>
+          </div>
+        </div>
+
+        <!-- ZONA DESTACADA ÚNICA -->
+        <div class="p-6">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2.5">Destacado</div>
+          <div id="hero-showcase-card" class="relative rounded-2xl overflow-hidden hextech-border h-48 shadow-2xl bg-slate-900">
+            <img id="hero-bg-img" src="" class="absolute inset-0 w-full h-full object-cover object-top hidden" />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/25"></div>
+            <div class="relative z-10 p-4 h-full flex flex-col justify-between">
+              <div class="flex justify-between items-start gap-2">
+                <span id="hero-rank-badge" class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">🏆 #-- Global</span>
+                <span id="hero-lvl-badge" class="bg-slate-950/85 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 shrink-0">Maestría --</span>
+              </div>
+              <div class="flex justify-between items-end gap-2">
+                <div>
+                  <p class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Campeón Principal</p>
+                  <h2 id="hero-title" class="text-2xl font-black text-white leading-tight mt-0.5">--</h2>
+                </div>
+                <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl px-3.5 py-2 text-right shrink-0">
+                  <div id="hero-metric-val" class="text-lg font-black text-amber-400 leading-none">--</div>
+                  <div class="text-[9px] font-bold text-slate-300 uppercase tracking-wider mt-1">Pts Maestría</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
   <script>
-    // 1. INICIALIZAR SUPABASE
+    // 1. CONFIGURACIÓN SUPABASE
     const supabaseUrl = 'https://skbldoljazqzgybvlybp.supabase.co';
     const supabaseKey = 'sb_publishable_ktkzsIAjh8gXWQnt519qjg_GlixCYl4';
     const db = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-    let currentSyncedPlayer = null;
+    const STORAGE_KEY = 'gk_active_user_v1';
+    const COUNTRY_FLAGS = {
+      'Chile': '🇨🇱', 'Argentina': '🇦🇷', 'México': '🇲🇽', 'Colombia': '🇨🇴',
+      'Perú': '🇵🇪', 'España': '🇪🇸', 'Estados Unidos': '🇺🇸', 'Uruguay': '🇺🇾',
+      'Ecuador': '🇪🇨', 'Venezuela': '🇻🇪', 'Bolivia': '🇧🇴', 'Paraguay': '🇵🇾',
+      'Brasil': '🇧🇷', 'Costa Rica': '🇨🇷', 'Panamá': '🇵🇦',
+      'República Dominicana': '🇩🇴', 'Otro': '🌐'
+    };
 
-    // 2. CARGAR LISTA DE CAMPEONES DISPONIBLES EN LA BASE DE DATOS
-    async function loadChampionFilterOptions() {
-      const select = document.getElementById('leaderboard-champ');
-      const previousVal = select.value;
+    let activeUser = null;
+    let currentTab = 'ranking';
+    let currentRankingMode = 'maestria'; // 'maestria' | 'nivel'
+    let viewedProfileRiotId = null;
+    let ddCache = null;
 
-      const { data, error } = await db.from('gk_masteries').select('champion_name');
-      if (error || !data) return;
-
-      const uniqueChamps = [...new Set(data.map(row => row.champion_name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-
-      select.innerHTML = '<option value="ALL">Todos los campeones (Top Main)</option>';
-      uniqueChamps.forEach(champ => {
-        const opt = document.createElement('option');
-        opt.value = champ;
-        opt.textContent = champ;
-        select.appendChild(opt);
-      });
-
-      if (uniqueChamps.includes(previousVal)) {
-        select.value = previousVal;
-      }
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // 3. DESCARGAR Y RENDERIZAR RANKINGS
-    async function renderLeaderboard() {
-      const container = document.getElementById('leaderboard-list');
-      const metric = document.getElementById('leaderboard-metric').value;
-      const champFilterBox = document.getElementById('champ-filter-box');
-      const selectedChamp = document.getElementById('leaderboard-champ').value;
-
-      if (metric === 'maestria') {
-        champFilterBox.classList.remove('hidden');
-      } else {
-        champFilterBox.classList.add('hidden');
-      }
-
-      // CASO A: Ranking filtrado por un campeón específico (Top 15 de cada jugador)
-      if (metric === 'maestria' && selectedChamp !== 'ALL') {
-        const { data: rows, error } = await db
-          .from('gk_masteries')
-          .select('champion_name, champion_level, champion_points, riot_id, gk_players(name, tag, avatar)')
-          .eq('champion_name', selectedChamp)
-          .order('champion_points', { ascending: false });
-
-        if (error || !rows || rows.length === 0) {
-          container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Aún no hay jugadores registrados con ${selectedChamp}.</p>`;
-          return;
-        }
-
-        container.innerHTML = '';
-        rows.forEach((m, i) => {
-          const pName = m.gk_players?.name || m.riot_id;
-          const pAvatar = m.gk_players?.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
-          const ptsDisplay = (m.champion_points || 0).toLocaleString('es-CL');
-
-          container.innerHTML += `
-            <div class="p-4 rounded-2xl bg-slate-900 border ${i === 0 ? 'border-amber-400/60' : 'border-slate-800'} flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <span class="w-8 h-8 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-                <img src="${pAvatar}" class="w-11 h-11 rounded-full border border-slate-700">
-                <div>
-                  <div class="font-extrabold text-white text-sm">${pName}</div>
-                  <div class="text-[11px] text-amber-300">${m.champion_name} • Nivel ${m.champion_level}</div>
-                </div>
-              </div>
-              <div class="text-right">
-                <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${ptsDisplay}</div>
-                <div class="text-[9px] font-bold uppercase text-slate-400">Pts Maestría</div>
-              </div>
-            </div>`;
-        });
-        return;
-      }
-
-      // CASO B: Ranking general de jugadores
-      const { data: board, error } = await db.from('gk_players').select('*');
-
-      if (error || !board || board.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">La arena está vacía. ¡Sincroniza al primer jugador!</p>';
-        return;
-      }
-
-      container.innerHTML = '';
-
-      board.sort((a, b) => {
-        if (metric === 'pentakills') return (b.pentakills || 0) - (a.pentakills || 0);
-        if (metric === 'horas_total') return (b.horas || 0) - (a.horas || 0);
-        if (metric === 'partidas_aram') return (b.aram || 0) - (a.aram || 0);
-        return (b.pts || 0) - (a.pts || 0);
-      });
-
-      board.forEach((p, i) => {
-        let valDisplay = '', valLabel = '';
-        if (metric === 'pentakills') { valDisplay = p.pentakills || 0; valLabel = 'Pentakills'; }
-        else if (metric === 'horas_total') { valDisplay = (p.horas || 0) + 'h'; valLabel = 'Horas Reales'; }
-        else if (metric === 'partidas_aram') { valDisplay = p.aram || 0; valLabel = 'Partidas ARAM'; }
-        else { valDisplay = (p.pts || 0).toLocaleString('es-CL'); valLabel = 'Pts Maestría'; }
-
-        container.innerHTML += `
-          <div class="p-4 rounded-2xl bg-slate-900 border ${i === 0 ? 'border-amber-400/60' : 'border-slate-800'} flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="w-8 h-8 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-              <img src="${p.avatar}" class="w-11 h-11 rounded-full border border-slate-700">
-              <div>
-                <div class="font-extrabold text-white text-sm">${p.name}</div>
-                <div class="text-[11px] text-slate-400">Main ${p.main_champ}</div>
-              </div>
-            </div>
-            <div class="text-right">
-              <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${valDisplay}</div>
-              <div class="text-[9px] font-bold uppercase text-slate-400">${valLabel}</div>
-            </div>
-          </div>`;
-      });
+    function formatCountryLabel(country) {
+      if (!country) return '';
+      const flag = COUNTRY_FLAGS[country] || '🏳️';
+      return `${flag} ${country}`;
     }
 
-    // 4. DESCARGAR Y RENDERIZAR EL MURO
-    async function renderFeed() {
-      const container = document.getElementById('feed-container');
-      const { data: feed, error } = await db.from('gk_feed').select('*').order('created_at', { ascending: false }).limit(15);
-
-      if (error || !feed || feed.length === 0) {
-        container.innerHTML = '<div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800"><div class="text-xs text-slate-200 text-center py-2">El muro está vacío. ¡Publica el primer hito desde La Vitrina!</div></div>';
-        return;
-      }
-      container.innerHTML = '';
-
-      feed.forEach(post => {
-        const postDate = new Date(post.created_at);
-        const dateStr = postDate.toLocaleDateString('es-CL', { day: '2-digit', month: 'short' });
-        const timeStr = postDate.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
-
-        container.innerHTML += `
-          <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800">
-            <div class="flex justify-between items-start mb-3">
-              <div class="flex items-center gap-3">
-                <img src="${post.avatar}" class="w-10 h-10 rounded-full border border-amber-400/40" />
-                <div>
-                  <div class="font-extrabold text-white text-sm">${post.name}</div>
-                  <div class="text-[11px] text-slate-400">${dateStr} • ${timeStr}</div>
-                </div>
-              </div>
-              <span class="text-[9px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
-                Hito
-              </span>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800/90 text-xs text-slate-200 mb-3 leading-relaxed">
-              ${post.message}
-            </div>
-            <div class="grid grid-cols-4 gap-2">
-              <button class="py-1.5 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-sky-400 transition-all hover:bg-slate-800">GG</button>
-              <button class="py-1.5 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-amber-400 transition-all hover:bg-slate-800">🔥</button>
-              <button class="py-1.5 rounded-full bg-slate-950 border border-slate-800 text-xs font-extrabold text-rose-400 transition-all hover:bg-slate-800">F</button>
-              <button class="py-1.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] font-extrabold text-slate-300 transition-all hover:bg-slate-800">NEXT</button>
-            </div>
-          </div>`;
-      });
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('global-toast');
+      el.textContent = msg;
+      el.className = `w-full text-center text-[11px] font-semibold mb-3 ${isError ? 'text-rose-400' : 'text-teal-400'}`;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 4000);
     }
 
-    // 5. GUARDAR JUGADOR Y SUS TOP 15 MAESTRÍAS (SIN SPAMEAR EL MURO)
-    async function savePlayerData(player) {
-      const riot_id = `${player.name}#${player.tag}`;
+    // 2. DATA DRAGON CACHE
+    async function getDataDragon() {
+      if (ddCache) return ddCache;
+      const verRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
+      const version = (await verRes.json())[0];
+      const champRes = await fetch(`https://ddragon.leagueoflegends.com/cdn/${version}/data/es_MX/champion.json`);
+      const champJson = await champRes.json();
+      const champById = {};
+      Object.values(champJson.data).forEach(c => { champById[c.key] = c; });
+      ddCache = { version, champById };
+      return ddCache;
+    }
 
-      await db.from('gk_players').upsert({
-        riot_id: riot_id,
-        name: player.name,
-        tag: player.tag,
-        avatar: player.avatar,
-        main_champ: player.mainChamp,
-        pts: player.pts,
-        pentakills: player.pentakills,
-        horas: player.horas,
-        aram: player.aram,
+    // 3. SINCRONIZACIÓN CON RIOT + GUARDADO EN SUPABASE
+    async function syncRiotAccount(gameName, tagLine, region, country) {
+      const { version, champById } = await getDataDragon();
+
+      const query = new URLSearchParams({ gameName, tagLine, region });
+      const res = await fetch(`/.netlify/functions/riot?${query.toString()}`);
+      const data = await res.json();
+
+      if (!res.ok || data.error) throw new Error(data.error || `Error HTTP ${res.status}`);
+      if (!data.account || !data.account.gameName) throw new Error('Respuesta incompleta de Riot.');
+
+      const canonicalName = data.account.gameName;
+      const canonicalTag = data.account.tagLine;
+      const riotId = `${canonicalName}#${canonicalTag}`;
+      const avatarUrl = `https://ddragon.leagueoflegends.com/cdn/${version}/img/profileicon/${data.summoner.profileIconId}.png`;
+      const summonerLevel = data.summoner.summonerLevel || 0;
+      const cleanCountry = country ? country.trim() : null;
+
+      const masteries = data.masteries || [];
+      const masteriesList = masteries.map(m => {
+        const c = champById[String(m.championId)];
+        return c ? {
+          championId: m.championId,
+          id: c.id,
+          name: c.name,
+          level: m.championLevel,
+          points: m.championPoints
+        } : null;
+      }).filter(Boolean);
+
+      const top1 = masteriesList[0] || { id: '', name: 'Sin maestría', level: 0, points: 0 };
+
+      const { error: playerErr } = await db.from('gk_players').upsert({
+        riot_id: riotId,
+        name: canonicalName,
+        tag: canonicalTag,
+        region: region,
+        country: cleanCountry,
+        avatar: avatarUrl,
+        summoner_level: summonerLevel,
+        main_champ: top1.name,
+        main_champ_id: top1.id,
+        main_champ_level: top1.level,
+        pts: top1.points,
         updated_at: new Date().toISOString()
       });
 
-      if (player.masteriesList && player.masteriesList.length > 0) {
-        const masteryRows = player.masteriesList.map(m => ({
-          riot_id: riot_id,
+      if (playerErr) throw new Error('Error guardando jugador en Supabase: ' + playerErr.message);
+
+      if (masteriesList.length > 0) {
+        const masteryRows = masteriesList.map(m => ({
+          riot_id: riotId,
           champion_id: m.championId,
           champion_name: m.name,
           champion_level: m.level,
           champion_points: m.points,
           updated_at: new Date().toISOString()
         }));
-        await db.from('gk_masteries').upsert(masteryRows, { onConflict: 'riot_id,champion_id' });
+        const { error: mErr } = await db.from('gk_masteries').upsert(masteryRows, { onConflict: 'riot_id,champion_id' });
+        if (mErr) throw new Error('Error guardando maestrías: ' + mErr.message);
       }
 
-      await loadChampionFilterOptions();
-      await renderLeaderboard();
+      const savedSession = {
+        riot_id: riotId,
+        gameName: canonicalName,
+        tagLine: canonicalTag,
+        region: region,
+        country: cleanCountry || '',
+        mainChamp: top1.name
+      };
+
+      activeUser = savedSession;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedSession));
+      updateTopBar();
+      return savedSession;
     }
 
-    // 6. PUBLICAR OPCIONALMENTE EN EL MURO
-    async function publishToFeed() {
-      if (!currentSyncedPlayer) return;
-      const btn = document.getElementById('btn-publish');
-      const status = document.getElementById('publish-status');
-      const noteInput = document.getElementById('feed-note-input');
-      const rawNote = noteInput.value.trim();
-      const safeNote = rawNote.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // 4. FLUJO ONBOARDING Y MODO EXPLORADOR
+    async function handleOnboardingSubmit() {
+      const gameName = document.getElementById('ob-game-name').value.trim();
+      const tagLine = document.getElementById('ob-tag-line').value.trim().replace('#', '');
+      const region = document.getElementById('ob-region').value;
+      const country = document.getElementById('ob-country').value;
+      const btn = document.getElementById('ob-btn-submit');
+      const status = document.getElementById('ob-status');
+
+      if (!gameName || !tagLine) {
+        status.className = 'text-[11px] text-center text-rose-400';
+        status.textContent = 'Ingresa tu Riot ID y tu Tag para continuar.';
+        return;
+      }
 
       try {
         btn.disabled = true;
-        btn.innerText = 'Publicando...';
+        btn.textContent = 'Sincronizando Top 20 con Riot...';
+        status.className = 'text-[11px] text-center text-amber-400';
+        status.textContent = `Buscando a ${gameName}#${tagLine}...`;
 
-        const p = currentSyncedPlayer;
-        const noteBlock = safeNote ? `<div class="mb-2 text-white font-semibold">"${safeNote}"</div>` : '';
-        const msg = `${noteBlock}Destaca con <span class="font-extrabold text-white">${p.pts.toLocaleString('es-CL')} pts</span> usando a <span class="font-extrabold text-amber-400">${p.mainChamp}</span> y acumula <span class="font-extrabold text-teal-400">${p.horas}h reales</span> recientes.`;
+        const session = await syncRiotAccount(gameName, tagLine, region, country);
 
-        const { error } = await db.from('gk_feed').insert({
-          name: p.name,
-          avatar: p.avatar,
-          message: msg
-        });
-
-        if (error) throw error;
-
-        noteInput.value = '';
-        status.className = 'text-[10px] text-teal-400 mt-1.5 font-bold';
-        status.innerText = '✅ Publicado en El Muro Global.';
-        btn.innerText = 'Publicado';
-        await renderFeed();
+        status.textContent = '';
+        showMainApp();
+        await loadFilterOptions(session.mainChamp, 'GLOBAL');
+        setRankingMode('maestria', false);
+        await renderLeaderboard();
+        switchTab('ranking');
+        showToast(`✅ ${session.riot_id} sincronizado (Top 20 guardado)`);
       } catch (err) {
-        status.className = 'text-[10px] text-rose-400 mt-1.5 font-semibold';
-        status.innerText = '❌ Error al publicar: ' + err.message;
-        btn.disabled = false;
-        btn.innerText = 'Publicar';
-      }
-    }
-
-    // 7. FLUJO CENTRAL: RIOT API -> VITRINA + SUPABASE
-    async function fetchRiotData() {
-      const statusEl = document.getElementById('api-status');
-      const btn = document.getElementById('btn-sync');
-      const gameName = document.getElementById('input-game-name').value.trim();
-      const tagLine = document.getElementById('input-tag-line').value.trim().replace('#', '');
-      const region = document.getElementById('input-region').value;
-
-      try {
-        btn.disabled = true;
-        btn.innerText = 'Cargando...';
-        statusEl.className = 'text-[10px] text-amber-400 mt-2 font-semibold';
-        statusEl.innerText = `Consultando API oficial de Riot para ${gameName}#${tagLine}...`;
-
-        const verRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
-        const ddVer = (await verRes.json())[0];
-        const champRes = await fetch(`https://ddragon.leagueoflegends.com/cdn/${ddVer}/data/es_MX/champion.json`);
-        const champJson = await champRes.json();
-        const champById = {};
-        Object.values(champJson.data).forEach(c => { champById[c.key] = c; });
-
-        const query = new URLSearchParams({ gameName, tagLine, region });
-        const res = await fetch(`/.netlify/functions/riot?${query.toString()}`);
-        const data = await res.json();
-
-        if (!res.ok || data.error) throw new Error(data.error || `Error HTTP ${res.status}`);
-        if (!data.account || !data.account.gameName) throw new Error("Respuesta incompleta del servidor.");
-
-        const avatarUrl = `https://ddragon.leagueoflegends.com/cdn/${ddVer}/img/profileicon/${data.summoner.profileIconId}.png`;
-        document.getElementById('profile-avatar').src = avatarUrl;
-        document.getElementById('profile-level').innerText = `LVL ${data.summoner.summonerLevel}`;
-        document.getElementById('profile-name').innerText = `${data.account.gameName} #${data.account.tagLine}`;
-
-        const masteries = data.masteries || [];
-        let mainChampName = '--';
-        let ptsRaw = 0;
-
-        // Mapear Top 15 para la tabla gk_masteries
-        const masteriesList = masteries.map(m => {
-          const champ = champById[String(m.championId)];
-          return champ ? {
-            championId: m.championId,
-            name: champ.name,
-            level: m.championLevel,
-            points: m.championPoints
-          } : null;
-        }).filter(Boolean);
-
-        if (masteries[0]) {
-          const c1 = champById[String(masteries[0].championId)] || { id: 'Gangplank', name: 'Campeón', title: '' };
-          mainChampName = c1.name;
-          ptsRaw = masteries[0].championPoints;
-          const splash1 = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c1.id}_0.jpg`;
-          document.getElementById('profile-banner').style.backgroundImage = `url('${splash1}')`;
-          document.getElementById('profile-bio').innerText = `Main ${c1.name} (Nivel ${data.summoner.summonerLevel})`;
-          document.getElementById('hero-bg-img').src = splash1;
-          document.getElementById('hero-bg-img').classList.remove('hidden');
-          document.getElementById('hero-badge-right').innerText = `Nivel ${masteries[0].championLevel}`;
-          document.getElementById('hero-title').innerText = c1.name;
-          document.getElementById('hero-metric-val').innerText = ptsRaw.toLocaleString('es-CL');
-        }
-        if (masteries[1]) {
-          const c2 = champById[String(masteries[1].championId)];
-          if (c2) {
-            document.getElementById('champ2-img').src = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c2.id}_0.jpg`;
-            document.getElementById('champ2-img').classList.remove('hidden');
-            document.getElementById('champ2-name').innerText = c2.name;
-            document.getElementById('champ2-pts').innerText = masteries[1].championPoints.toLocaleString('es-CL');
-            document.getElementById('champ2-lvl').innerText = `Nivel ${masteries[1].championLevel}`;
-          }
-        }
-        if (masteries[2]) {
-          const c3 = champById[String(masteries[2].championId)];
-          if (c3) {
-            document.getElementById('champ3-img').src = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${c3.id}_0.jpg`;
-            document.getElementById('champ3-img').classList.remove('hidden');
-            document.getElementById('champ3-name').innerText = c3.name;
-            document.getElementById('champ3-pts').innerText = masteries[2].championPoints.toLocaleString('es-CL');
-            document.getElementById('champ3-lvl').innerText = `Nivel ${masteries[2].championLevel}`;
-          }
-        }
-
-        document.getElementById('stat1-val').innerText = `${data.stats.totalHours}h`;
-        document.getElementById('stat2-val').innerText = data.stats.pentakills;
-        document.getElementById('stat3-val').innerText = `${data.stats.riftHours}h`;
-        document.getElementById('stat4-val').innerText = data.stats.aramMatches;
-
-        statusEl.className = 'text-[10px] text-teal-400 mt-2 font-bold';
-        statusEl.innerText = `✅ Sincronizado: ${data.account.gameName} (${masteriesList.length} campeones guardados)`;
-
-        currentSyncedPlayer = {
-          name: data.account.gameName,
-          tag: data.account.tagLine,
-          avatar: avatarUrl,
-          mainChamp: mainChampName,
-          pts: ptsRaw,
-          pentakills: data.stats.pentakills || 0,
-          horas: parseFloat(data.stats.totalHours) || 0,
-          aram: data.stats.aramMatches || 0,
-          masteriesList: masteriesList
-        };
-
-        // Mostrar caja de publicación opcional reiniciada para este perfil
-        document.getElementById('publish-box').classList.remove('hidden');
-        const pubBtn = document.getElementById('btn-publish');
-        pubBtn.disabled = false;
-        pubBtn.innerText = 'Publicar';
-        const pubStatus = document.getElementById('publish-status');
-        pubStatus.className = 'text-[10px] text-slate-400 mt-1.5';
-        pubStatus.innerText = 'Comparte este perfil en El Muro solo si quieres.';
-
-        await savePlayerData(currentSyncedPlayer);
-
-      } catch (err) {
-        statusEl.className = 'text-[10px] text-rose-400 mt-2 font-semibold';
-        statusEl.innerText = `❌ ${err.message}`;
+        status.className = 'text-[11px] text-center text-rose-400';
+        status.textContent = `❌ ${err.message}`;
       } finally {
         btn.disabled = false;
-        btn.innerText = 'Sincronizar';
+        btn.textContent = 'Sincronizar y ver mi ranking';
       }
     }
 
-    function switchTab(tab) {
-      ['vitrina', 'arena', 'muro'].forEach(t => {
+    async function enterGuestMode() {
+      showMainApp();
+      await loadFilterOptions('', 'GLOBAL');
+      setRankingMode('nivel', false);
+      await renderLeaderboard();
+      switchTab('ranking');
+    }
+
+    function openOnboardingModal() {
+      if (activeUser) {
+        document.getElementById('ob-game-name').value = activeUser.gameName || '';
+        document.getElementById('ob-tag-line').value = activeUser.tagLine || '';
+        document.getElementById('ob-region').value = activeUser.region || 'la2';
+        document.getElementById('ob-country').value = activeUser.country || '';
+      }
+      document.getElementById('ob-status').textContent = '';
+      document.getElementById('ob-btn-cancel').classList.remove('hidden');
+      document.getElementById('app-main').classList.add('hidden');
+      document.getElementById('screen-onboarding').classList.remove('hidden');
+    }
+
+    function closeOnboardingModal() {
+      document.getElementById('screen-onboarding').classList.add('hidden');
+      document.getElementById('app-main').classList.remove('hidden');
+    }
+
+    function showMainApp() {
+      document.getElementById('screen-onboarding').classList.add('hidden');
+      document.getElementById('app-main').classList.remove('hidden');
+      updateTopBar();
+    }
+
+    function updateTopBar() {
+      const label = document.getElementById('topbar-user-label');
+      const refreshBtn = document.getElementById('topbar-btn-refresh');
+      const switchBtn = document.getElementById('topbar-btn-switch');
+
+      if (activeUser) {
+        const countryTag = activeUser.country ? ` • ${COUNTRY_FLAGS[activeUser.country] || ''}` : '';
+        label.textContent = `${activeUser.riot_id}${countryTag}`;
+        refreshBtn.classList.remove('hidden');
+        switchBtn.textContent = 'Cambiar';
+      } else {
+        label.textContent = 'Modo Explorador';
+        refreshBtn.classList.add('hidden');
+        switchBtn.textContent = 'Ingresar cuenta';
+      }
+    }
+
+    async function refreshActiveUser() {
+      if (!activeUser) return;
+      const btn = document.getElementById('topbar-btn-refresh');
+      try {
+        btn.disabled = true;
+        btn.textContent = '...';
+        const session = await syncRiotAccount(activeUser.gameName, activeUser.tagLine, activeUser.region, activeUser.country);
+        const currentChamp = document.getElementById('leaderboard-champ').value;
+        const currentScope = document.getElementById('leaderboard-scope').value;
+        await loadFilterOptions(currentChamp || session.mainChamp, currentScope);
+        await renderLeaderboard();
+        if (currentTab === 'perfil') {
+          await openPlayerProfile(encodeURIComponent(viewedProfileRiotId || session.riot_id), false);
+        }
+        showToast('✅ Datos actualizados desde Riot');
+      } catch (err) {
+        showToast(`❌ ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Actualizar';
+      }
+    }
+
+    // 5. CARGA DE FILTROS DINÁMICOS (CAMPEONES Y PAÍSES)
+    async function loadFilterOptions(preferredChamp = '', preferredScope = 'GLOBAL') {
+      const champSelect = document.getElementById('leaderboard-champ');
+      const scopeSelect = document.getElementById('leaderboard-scope');
+
+      const [masteriesRes, playersRes] = await Promise.all([
+        db.from('gk_masteries').select('champion_name'),
+        db.from('gk_players').select('country')
+      ]);
+
+      const champs = [...new Set((masteriesRes.data || []).map(r => r.champion_name).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+
+      champSelect.innerHTML = '';
+      if (champs.length === 0) {
+        champSelect.innerHTML = '<option value="">Sin campeones aún</option>';
+      } else {
+        champs.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          champSelect.appendChild(opt);
+        });
+        if (preferredChamp && champs.includes(preferredChamp)) {
+          champSelect.value = preferredChamp;
+        }
+      }
+
+      const countries = [...new Set((playersRes.data || []).map(r => r.country).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+
+      scopeSelect.innerHTML = '<option value="GLOBAL">🌍 Global</option>';
+      countries.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = formatCountryLabel(c);
+        scopeSelect.appendChild(opt);
+      });
+      scopeSelect.value = (preferredScope && countries.includes(preferredScope)) ? preferredScope : 'GLOBAL';
+    }
+
+    // 6. RANKINGS (MAESTRÍA POR CAMPEÓN Y NIVEL DE INVOCADOR)
+    function setRankingMode(mode, shouldRender = true) {
+      currentRankingMode = mode;
+      const btnM = document.getElementById('rank-mode-maestria');
+      const btnN = document.getElementById('rank-mode-nivel');
+      const champWrapper = document.getElementById('champ-filter-wrapper');
+
+      if (mode === 'maestria') {
+        btnM.className = 'py-2 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
+        btnN.className = 'py-2 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+        champWrapper.classList.remove('hidden');
+      } else {
+        btnN.className = 'py-2 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
+        btnM.className = 'py-2 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+        champWrapper.classList.add('hidden');
+      }
+
+      if (shouldRender) renderLeaderboard();
+    }
+
+    async function renderLeaderboard() {
+      const container = document.getElementById('leaderboard-list');
+      const countBadge = document.getElementById('ranking-count-badge');
+      const scope = document.getElementById('leaderboard-scope').value;
+
+      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Cargando...</p>';
+
+      if (currentRankingMode === 'nivel') {
+        let query = db.from('gk_players').select('*').order('summoner_level', { ascending: false });
+        if (scope !== 'GLOBAL') query = query.eq('country', scope);
+
+        const { data: players, error } = await query;
+        if (error || !players || players.length === 0) {
+          countBadge.textContent = '0 jugadores';
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay jugadores registrados para este filtro.</p>';
+          return;
+        }
+
+        countBadge.textContent = `${players.length} ${players.length === 1 ? 'jugador' : 'jugadores'}`;
+        container.innerHTML = players.map((p, i) => {
+          const isMe = activeUser && activeUser.riot_id === p.riot_id;
+          const subText = p.country ? formatCountryLabel(p.country) : 'Global';
+          return `
+            <button onclick="openPlayerProfile('${encodeURIComponent(p.riot_id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
+                <img src="${esc(p.avatar)}" class="w-10 h-10 shrink-0 rounded-full border border-slate-700" />
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm truncate">${esc(p.name)} ${isMe ? '<span class="text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${esc(subText)}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0 pl-2">
+                <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${(p.summoner_level || 0).toLocaleString('es-CL')}</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400">Nivel</div>
+              </div>
+            </button>`;
+        }).join('');
+        return;
+      }
+
+      // MODO MAESTRÍA POR CAMPEÓN
+      const selectedChamp = document.getElementById('leaderboard-champ').value;
+      if (!selectedChamp) {
+        countBadge.textContent = '0 jugadores';
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay jugadores registrados. ¡Sincroniza la primera cuenta!</p>';
+        return;
+      }
+
+      const { data: rows, error } = await db
+        .from('gk_masteries')
+        .select('riot_id, champion_name, champion_level, champion_points, gk_players(name, tag, avatar, country)')
+        .eq('champion_name', selectedChamp)
+        .order('champion_points', { ascending: false });
+
+      if (error || !rows) {
+        countBadge.textContent = '0 jugadores';
+        container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking.</p>';
+        return;
+      }
+
+      const filtered = scope === 'GLOBAL'
+        ? rows
+        : rows.filter(r => r.gk_players && r.gk_players.country === scope);
+
+      if (filtered.length === 0) {
+        countBadge.textContent = '0 jugadores';
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Ningún jugador de ${esc(scope)} tiene a ${esc(selectedChamp)} en su Top 20.</p>`;
+        return;
+      }
+
+      countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
+      container.innerHTML = filtered.map((m, i) => {
+        const p = m.gk_players || {};
+        const pName = p.name || m.riot_id;
+        const pAvatar = p.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+        const isMe = activeUser && activeUser.riot_id === m.riot_id;
+        const countrySuffix = p.country ? ` • ${COUNTRY_FLAGS[p.country] || ''} ${p.country}` : '';
+
+        return `
+          <button onclick="openPlayerProfile('${encodeURIComponent(m.riot_id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
+              <img src="${esc(pAvatar)}" class="w-10 h-10 shrink-0 rounded-full border border-slate-700" />
+              <div class="min-w-0">
+                <div class="font-extrabold text-white text-sm truncate">${esc(pName)} ${isMe ? '<span class="text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}</div>
+                <div class="text-[11px] text-amber-300/90 truncate">Maestría ${m.champion_level}${esc(countrySuffix)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 pl-2">
+              <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${(m.champion_points || 0).toLocaleString('es-CL')}</div>
+              <div class="text-[9px] font-bold uppercase text-slate-400">Pts Maestría</div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    // 7. PERFIL MINIMALISTA (CARGADO DIRECTO DESDE SUPABASE)
+    async function openPlayerProfile(encodedRiotId, shouldSwitchTab = true) {
+      const riotId = decodeURIComponent(encodedRiotId);
+      viewedProfileRiotId = riotId;
+
+      if (shouldSwitchTab) switchTab('perfil', false);
+
+      const emptyBox = document.getElementById('perfil-empty');
+      const contentBox = document.getElementById('perfil-content');
+
+      const { data: player, error } = await db
+        .from('gk_players')
+        .select('*')
+        .eq('riot_id', riotId)
+        .maybeSingle();
+
+      if (error || !player) {
+        contentBox.classList.add('hidden');
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      contentBox.classList.remove('hidden');
+
+      document.getElementById('profile-avatar').src = player.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+      document.getElementById('profile-name').textContent = `${player.name} #${player.tag}`;
+
+      const bioParts = [`Main ${player.main_champ || '--'}`];
+      if (player.country) bioParts.push(formatCountryLabel(player.country));
+      document.getElementById('profile-bio').textContent = bioParts.join(' • ');
+
+      const heroImg = document.getElementById('hero-bg-img');
+      const banner = document.getElementById('profile-banner');
+      if (player.main_champ_id) {
+        const splashUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${player.main_champ_id}_0.jpg`;
+        banner.style.backgroundImage = `url('${splashUrl}')`;
+        heroImg.src = splashUrl;
+        heroImg.classList.remove('hidden');
+      } else {
+        banner.style.backgroundImage = '';
+        heroImg.classList.add('hidden');
+      }
+
+      document.getElementById('hero-title').textContent = player.main_champ || '--';
+      document.getElementById('hero-lvl-badge').textContent = `Maestría ${player.main_champ_level || '--'}`;
+      document.getElementById('hero-metric-val').textContent = (player.pts || 0).toLocaleString('es-CL');
+
+      // Calcular puestos reales (# Global y # País) para su campeón destacado
+      let rankBadgeText = '🏆 #-- Global';
+      if (player.main_champ) {
+        const { data: champBoard } = await db
+          .from('gk_masteries')
+          .select('riot_id, gk_players(country)')
+          .eq('champion_name', player.main_champ)
+          .order('champion_points', { ascending: false });
+
+        if (champBoard && champBoard.length > 0) {
+          const globalIdx = champBoard.findIndex(r => r.riot_id === player.riot_id);
+          const globalRank = globalIdx >= 0 ? `#${globalIdx + 1}` : '#--';
+          rankBadgeText = `🏆 ${globalRank} Global`;
+
+          if (player.country) {
+            const countryBoard = champBoard.filter(r => r.gk_players && r.gk_players.country === player.country);
+            const countryIdx = countryBoard.findIndex(r => r.riot_id === player.riot_id);
+            if (countryIdx >= 0) {
+              rankBadgeText += ` · #${countryIdx + 1} ${player.country}`;
+            }
+          }
+        }
+      }
+      document.getElementById('hero-rank-badge').textContent = rankBadgeText;
+    }
+
+    // 8. NAVEGACIÓN ENTRE PESTAÑAS
+    async function switchTab(tab, autoLoadOwnProfile = true) {
+      currentTab = tab;
+      ['ranking', 'perfil'].forEach(t => {
         document.getElementById('screen-' + t).classList.add('hidden');
         document.getElementById('tab-' + t).className = 'flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition-all';
       });
       document.getElementById('screen-' + tab).classList.remove('hidden');
       document.getElementById('tab-' + tab).className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition-all';
+
+      if (tab === 'perfil' && autoLoadOwnProfile) {
+        const targetId = viewedProfileRiotId || (activeUser ? activeUser.riot_id : null);
+        if (targetId) {
+          await openPlayerProfile(encodeURIComponent(targetId), false);
+        } else {
+          document.getElementById('perfil-content').classList.add('hidden');
+          document.getElementById('perfil-empty').classList.remove('hidden');
+        }
+      }
     }
 
+    // 9. INICIO DE LA APP
     window.addEventListener('DOMContentLoaded', async () => {
-      await loadChampionFilterOptions();
-      await renderLeaderboard();
-      await renderFeed();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const { data: existing } = await db
+            .from('gk_players')
+            .select('riot_id, name, tag, region, country, main_champ')
+            .eq('riot_id', parsed.riot_id)
+            .maybeSingle();
+
+          if (existing) {
+            activeUser = {
+              riot_id: existing.riot_id,
+              gameName: existing.name,
+              tagLine: existing.tag,
+              region: existing.region || 'la2',
+              country: existing.country || '',
+              mainChamp: existing.main_champ || ''
+            };
+            showMainApp();
+            await loadFilterOptions(activeUser.mainChamp, 'GLOBAL');
+            setRankingMode('maestria', false);
+            await renderLeaderboard();
+            switchTab('ranking');
+            return;
+          } else {
+            document.getElementById('ob-game-name').value = parsed.gameName || '';
+            document.getElementById('ob-tag-line').value = parsed.tagLine || '';
+            document.getElementById('ob-region').value = parsed.region || 'la2';
+            document.getElementById('ob-country').value = parsed.country || '';
+          }
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
     });
   </script>
 </body>
