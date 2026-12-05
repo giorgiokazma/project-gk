@@ -14,76 +14,194 @@
 </head>
 <body class="min-h-screen py-6 px-4 flex flex-col items-center">
 
-  <!-- PANTALLA DE BIENVENIDA / REGISTRO -->
-  <div id="screen-onboarding" class="w-full max-w-md mt-8 rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
+  <!-- PANTALLA DE CARGA INICIAL -->
+  <div id="screen-loading" class="mt-20 text-xs font-bold text-slate-400">Cargando Project GK...</div>
+
+  <!-- PANTALLA 0A: BIENVENIDA / LOGIN -->
+  <div id="screen-auth" class="hidden w-full max-w-md mt-8 rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
     <div class="text-center mb-6">
       <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 text-amber-400 border border-amber-500/30 mb-3">Project GK • Beta</span>
-      <h1 class="text-2xl font-black text-white tracking-tight">Mide tu maestría real</h1>
-      <p class="text-xs text-slate-400 mt-1.5">Ingresa tu cuenta de League of Legends para ver tu puesto en el ranking con tu campeón principal.</p>
+      <h1 class="text-2xl font-black text-white tracking-tight">Tu identidad gamer, verificada</h1>
+      <p class="text-xs text-slate-400 mt-1.5">Crea tu perfil unificado, conecta tus juegos y compite con datos oficiales en los rankings.</p>
     </div>
 
     <div class="space-y-3">
-      <div class="flex gap-2">
-        <div class="flex-1">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Riot ID *</label>
-          <input id="ob-game-name" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
-        </div>
-        <div class="w-24">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tag *</label>
-          <input id="ob-tag-line" type="text" placeholder="GK26" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-400 uppercase focus:outline-none focus:border-amber-400" />
-        </div>
+      <button onclick="loginWithDiscord()" id="btn-discord-login" class="w-full py-3 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-extrabold text-xs tracking-wide transition-all flex items-center justify-center gap-2 shadow-lg">
+        <span>Continuar con Discord</span>
+      </button>
+
+      <p id="auth-status" class="text-[11px] text-center text-rose-400 min-h-[16px]"></p>
+    </div>
+
+    <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col items-center gap-2">
+      <button onclick="enterGuestMode()" class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition-colors">
+        Explorar rankings sin iniciar sesión →
+      </button>
+    </div>
+  </div>
+
+  <!-- PANTALLA 0B: CREAR PERFIL PROJECT GK (PRIMER INGRESO CON DISCORD) -->
+  <div id="screen-setup" class="hidden w-full max-w-md mt-6 rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
+    <div class="text-center mb-5">
+      <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-teal-400/15 text-teal-300 border border-teal-500/30 mb-2">Paso final</span>
+      <h1 class="text-xl font-black text-white tracking-tight">Configura tu perfil Project GK</h1>
+      <p class="text-xs text-slate-400 mt-1">Esta será tu identidad para todos los juegos que conectes.</p>
+    </div>
+
+    <div class="space-y-3">
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nombre de usuario (Project GK) *</label>
+        <input id="setup-username" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">País *</label>
+        <select id="setup-country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400"></select>
+      </div>
+
+      <div class="pt-3 mt-2 border-t border-slate-800/80">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Conectar League of Legends</span>
+          <span class="text-[10px] text-slate-500">Opcional ahora</span>
+        </div>
+
+        <div class="flex gap-2 mb-2.5">
+          <div class="flex-1">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Riot ID</label>
+            <input id="setup-riot-name" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div class="w-24">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tag</label>
+            <input id="setup-riot-tag" type="text" placeholder="GK26" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 uppercase focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Servidor *</label>
-          <select id="ob-region" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Servidor</label>
+          <select id="setup-riot-region" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
             <option value="la2" selected>LAS</option>
             <option value="la1">LAN</option>
             <option value="na1">NA</option>
             <option value="br1">BR</option>
             <option value="euw1">EUW</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">País *</label>
-          <select id="ob-country" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400">
-            <option value="" disabled selected>Selecciona tu país...</option>
-            <option value="Chile">🇨🇱 Chile</option>
-            <option value="Argentina">🇦🇷 Argentina</option>
-            <option value="México">🇲🇽 México</option>
-            <option value="Colombia">🇨🇴 Colombia</option>
-            <option value="Perú">🇵🇪 Perú</option>
-            <option value="España">🇪🇸 España</option>
-            <option value="Estados Unidos">🇺🇸 Estados Unidos</option>
-            <option value="Uruguay">🇺🇾 Uruguay</option>
-            <option value="Ecuador">🇪🇨 Ecuador</option>
-            <option value="Venezuela">🇻🇪 Venezuela</option>
-            <option value="Bolivia">🇧🇴 Bolivia</option>
-            <option value="Paraguay">🇵🇾 Paraguay</option>
-            <option value="Brasil">🇧🇷 Brasil</option>
-            <option value="Costa Rica">🇨🇷 Costa Rica</option>
-            <option value="Panamá">🇵🇦 Panamá</option>
-            <option value="República Dominicana">🇩🇴 Rep. Dominicana</option>
-            <option value="Otro">🌐 Otro</option>
+            <option value="eun1">EUNE</option>
+            <option value="kr">KR</option>
+            <option value="jp1">JP</option>
           </select>
         </div>
       </div>
 
-      <button onclick="handleOnboardingSubmit()" id="ob-btn-submit" class="w-full py-3 mt-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs tracking-wide transition-all">
-        Sincronizar y ver mi ranking
+      <button onclick="handleSetupSubmit()" id="setup-btn-submit" class="w-full py-3 mt-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs tracking-wide transition-all">
+        Crear perfil y entrar
       </button>
 
-      <p id="ob-status" class="text-[11px] text-center text-slate-400 min-h-[16px]"></p>
+      <p id="setup-status" class="text-[11px] text-center text-slate-400 min-h-[16px]"></p>
     </div>
 
-    <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col items-center gap-2">
-      <button onclick="enterGuestMode()" id="ob-btn-guest" class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition-colors">
-        Explorar rankings sin ingresar mi cuenta →
-      </button>
-      <button onclick="closeOnboardingModal()" id="ob-btn-cancel" class="hidden text-xs font-semibold text-slate-500 hover:text-white transition-colors">
-        Cancelar y volver
-      </button>
+    <div class="mt-3 pt-3 border-t border-slate-800/80 text-center">
+      <button onclick="signOutUser()" class="text-[11px] font-semibold text-slate-500 hover:text-rose-400 transition-colors">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- MODAL: VINCULAR / CAMBIAR CUENTA DE RIOT -->
+  <div id="modal-riot" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
+      <h2 class="text-lg font-black text-white mb-1">Cuenta de League of Legends</h2>
+      <p class="text-xs text-slate-400 mb-4">Vincula tu Riot ID a tu perfil <span id="modal-riot-username" class="text-amber-400 font-bold"></span>.</p>
+
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Riot ID *</label>
+            <input id="mr-name" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div class="w-24">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tag *</label>
+            <input id="mr-tag" type="text" placeholder="GK26" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-amber-400 uppercase focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Servidor *</label>
+          <select id="mr-region" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+            <option value="la2" selected>LAS</option>
+            <option value="la1">LAN</option>
+            <option value="na1">NA</option>
+            <option value="br1">BR</option>
+            <option value="euw1">EUW</option>
+            <option value="eun1">EUNE</option>
+            <option value="kr">KR</option>
+            <option value="jp1">JP</option>
+          </select>
+        </div>
+
+        <button onclick="handleLinkRiotSubmit()" id="mr-btn-submit" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition-all">
+          Sincronizar cuenta
+        </button>
+        <p id="mr-status" class="text-[11px] text-center text-slate-400 min-h-[16px]"></p>
+      </div>
+
+      <div class="mt-3 text-center">
+        <button onclick="closeRiotModal()" class="text-xs font-semibold text-slate-500 hover:text-white">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ADMIN (?admin=1): CARGAR PERFIL DE REFERENCIA -->
+  <div id="modal-ref" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-[2rem] border border-purple-500/40 bg-[#0b101e] p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-1">
+        <h2 class="text-lg font-black text-white">Cargar Perfil de Referencia</h2>
+        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">Admin</span>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">Importa un pro o streamer sin reclamar para comparar en el ranking.</p>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nombre público *</label>
+            <input id="ref-username" type="text" placeholder="Ej: Faker" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">País *</label>
+            <select id="ref-country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-200 focus:outline-none focus:border-purple-400"></select>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <div class="flex-1">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Riot ID *</label>
+            <input id="ref-riot-name" type="text" placeholder="Ej: Hide on bush" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-400" />
+          </div>
+          <div class="w-24">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tag *</label>
+            <input id="ref-riot-tag" type="text" placeholder="KR1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-purple-300 uppercase focus:outline-none focus:border-purple-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Servidor *</label>
+          <select id="ref-riot-region" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-purple-400">
+            <option value="kr">KR</option>
+            <option value="euw1">EUW</option>
+            <option value="na1">NA</option>
+            <option value="la2">LAS</option>
+            <option value="la1">LAN</option>
+            <option value="br1">BR</option>
+            <option value="eun1">EUNE</option>
+            <option value="jp1">JP</option>
+          </select>
+        </div>
+
+        <button onclick="handleAdminRefSubmit()" id="ref-btn-submit" class="w-full py-3 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-extrabold text-xs transition-all">
+          Importar perfil de referencia
+        </button>
+        <p id="ref-status" class="text-[11px] text-center text-slate-400 min-h-[16px]"></p>
+      </div>
+
+      <div class="mt-3 text-center">
+        <button onclick="closeAdminRefModal()" class="text-xs font-semibold text-slate-500 hover:text-white">Cerrar</button>
+      </div>
     </div>
   </div>
 
@@ -97,8 +215,10 @@
         <div id="topbar-user-label" class="text-xs font-extrabold text-white truncate">Modo Explorador</div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openAdminRefModal()" id="topbar-btn-admin-ref" class="hidden px-2 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-[11px] font-bold transition-all">+ Ref</button>
         <button onclick="refreshActiveUser()" id="topbar-btn-refresh" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-400 text-[11px] font-bold transition-all">Actualizar</button>
-        <button onclick="openOnboardingModal()" id="topbar-btn-switch" class="px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all">Ingresar cuenta</button>
+        <button onclick="openRiotModal()" id="topbar-btn-riot" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all">LoL</button>
+        <button onclick="handleTopbarAuthClick()" id="topbar-btn-auth" class="px-2.5 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all">Entrar</button>
       </div>
     </div>
     <p id="global-toast" class="hidden w-full text-center text-[11px] font-semibold mb-3"></p>
@@ -123,7 +243,7 @@
       </div>
 
       <!-- FILTROS -->
-      <div class="space-y-2.5 mb-5">
+      <div class="space-y-2.5 mb-4">
         <div id="champ-filter-wrapper">
           <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Campeón</label>
           <select id="leaderboard-champ" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
@@ -134,9 +254,21 @@
         <div>
           <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Alcance</label>
           <select id="leaderboard-scope" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
-            <option value="GLOBAL">🌍 Global</option>
+            <option value="GLOBAL">Global</option>
           </select>
         </div>
+
+        <!-- SWITCH PERFILES DE REFERENCIA -->
+        <label class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer select-none">
+          <div>
+            <div class="text-[11px] font-bold text-slate-200">Incluir perfiles de referencia</div>
+            <div class="text-[10px] text-slate-500">Compárate con pros y referentes sin reclamar</div>
+          </div>
+          <div class="relative inline-flex items-center shrink-0">
+            <input id="toggle-references" type="checkbox" onchange="handleReferenceToggle()" class="sr-only peer">
+            <div class="w-9 h-5 bg-slate-800 rounded-full peer peer-checked:bg-amber-400 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </div>
+        </label>
       </div>
 
       <div id="leaderboard-list" class="space-y-2.5">
@@ -144,14 +276,14 @@
       </div>
     </div>
 
-    <!-- PANTALLA 2: PERFIL MINIMALISTA -->
+    <!-- PANTALLA 2: PERFIL UNIFICADO -->
     <div id="screen-perfil" class="hidden w-full rounded-[2rem] overflow-hidden border border-amber-500/20 shadow-2xl bg-[#0b101e] relative">
 
       <!-- ESTADO VACÍO -->
       <div id="perfil-empty" class="hidden p-8 text-center">
         <p class="text-sm font-bold text-white mb-1">Aún no has seleccionado un perfil</p>
-        <p class="text-xs text-slate-400 mb-4">Toca a cualquier jugador en Rankings o sincroniza tu propia cuenta.</p>
-        <button onclick="openOnboardingModal()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">Sincronizar mi cuenta</button>
+        <p class="text-xs text-slate-400 mb-4">Toca a cualquier jugador en Rankings o inicia sesión para crear el tuyo.</p>
+        <button onclick="loginWithDiscord()" class="px-4 py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-extrabold text-xs">Continuar con Discord</button>
       </div>
 
       <!-- CONTENIDO DEL PERFIL -->
@@ -166,20 +298,31 @@
             <img id="profile-avatar" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png" class="w-full h-full rounded-full object-cover border-2 border-slate-950" />
           </div>
           <div class="mt-3">
-            <h1 id="profile-name" class="text-2xl font-extrabold text-white tracking-tight">--</h1>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="profile-name" class="text-2xl font-extrabold text-white tracking-tight">--</h1>
+              <span id="profile-ref-badge" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">Referencia • Sin reclamar</span>
+            </div>
             <p id="profile-bio" class="text-xs text-slate-400 mt-0.5">--</p>
           </div>
         </div>
 
         <!-- ZONA DESTACADA ÚNICA -->
         <div class="p-6">
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2.5">Destacado</div>
-          <div id="hero-showcase-card" class="relative rounded-2xl overflow-hidden hextech-border h-48 shadow-2xl bg-slate-900">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2.5">Destacado • League of Legends</div>
+
+          <!-- SIN LOL VINCULADO -->
+          <div id="profile-lol-empty" class="hidden p-5 rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 text-center">
+            <p class="text-xs text-slate-400 mb-3">Este perfil aún no tiene una cuenta de League of Legends vinculada.</p>
+            <button onclick="openRiotModal()" id="profile-btn-link-lol" class="hidden px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">Vincular League of Legends</button>
+          </div>
+
+          <!-- TARJETA CAMPEÓN PRINCIPAL -->
+          <div id="profile-lol-card" class="relative rounded-2xl overflow-hidden hextech-border h-48 shadow-2xl bg-slate-900">
             <img id="hero-bg-img" src="" class="absolute inset-0 w-full h-full object-cover object-top hidden" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/25"></div>
             <div class="relative z-10 p-4 h-full flex flex-col justify-between">
               <div class="flex justify-between items-start gap-2">
-                <span id="hero-rank-badge" class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">🏆 #-- Global</span>
+                <span id="hero-rank-badge" class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">#-- Global</span>
                 <span id="hero-lvl-badge" class="bg-slate-950/85 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 shrink-0">Maestría --</span>
               </div>
               <div class="flex justify-between items-end gap-2">
@@ -206,19 +349,23 @@
     const supabaseKey = 'sb_publishable_ktkzsIAjh8gXWQnt519qjg_GlixCYl4';
     const db = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-    const STORAGE_KEY = 'gk_active_user_v1';
-    const COUNTRY_FLAGS = {
-      'Chile': '🇨🇱', 'Argentina': '🇦🇷', 'México': '🇲🇽', 'Colombia': '🇨🇴',
-      'Perú': '🇵🇪', 'España': '🇪🇸', 'Estados Unidos': '🇺🇸', 'Uruguay': '🇺🇾',
-      'Ecuador': '🇪🇨', 'Venezuela': '🇻🇪', 'Bolivia': '🇧🇴', 'Paraguay': '🇵🇾',
-      'Brasil': '🇧🇷', 'Costa Rica': '🇨🇷', 'Panamá': '🇵🇦',
-      'República Dominicana': '🇩🇴', 'Otro': '🌐'
-    };
+    const COUNTRIES = [
+      'Chile', 'Argentina', 'México', 'Colombia', 'Perú', 'España',
+      'Estados Unidos', 'Corea del Sur', 'Uruguay', 'Ecuador', 'Venezuela',
+      'Bolivia', 'Paraguay', 'Brasil', 'Costa Rica', 'Panamá',
+      'República Dominicana', 'Canadá', 'Dinamarca', 'Francia',
+      'Alemania', 'Reino Unido', 'China', 'Japón', 'Otro'
+    ];
 
-    let activeUser = null;
+    const isAdminMode = new URLSearchParams(window.location.search).get('admin') === '1';
+
+    let currentAuthUser = null;
+    let activeProfile = null;     // fila en gk_profiles
+    let activeRiotPlayer = null;  // fila en gk_players
     let currentTab = 'ranking';
     let currentRankingMode = 'maestria'; // 'maestria' | 'nivel'
-    let viewedProfileRiotId = null;
+    let includeReferences = false;
+    let viewedProfileId = null;
     let ddCache = null;
 
     function esc(str) {
@@ -227,10 +374,23 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function formatCountryLabel(country) {
-      if (!country) return '';
-      const flag = COUNTRY_FLAGS[country] || '🏳️';
-      return `${flag} ${country}`;
+    function populateCountrySelect(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = '<option value="" disabled selected>Selecciona un país...</option>';
+      COUNTRIES.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+    }
+
+    function showScreen(id) {
+      ['screen-loading', 'screen-auth', 'screen-setup', 'app-main'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
     }
 
     function showToast(msg, isError = false) {
@@ -242,7 +402,7 @@
       el._timer = setTimeout(() => el.classList.add('hidden'), 4000);
     }
 
-    // 2. DATA DRAGON CACHE
+    // 2. DATA DRAGON + CONSULTA RIOT
     async function getDataDragon() {
       if (ddCache) return ddCache;
       const verRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
@@ -255,10 +415,8 @@
       return ddCache;
     }
 
-    // 3. SINCRONIZACIÓN CON RIOT + GUARDADO EN SUPABASE
-    async function syncRiotAccount(gameName, tagLine, region, country) {
+    async function fetchRiotData(gameName, tagLine, region) {
       const { version, champById } = await getDataDragon();
-
       const query = new URLSearchParams({ gameName, tagLine, region });
       const res = await fetch(`/.netlify/functions/riot?${query.toString()}`);
       const data = await res.json();
@@ -271,10 +429,8 @@
       const riotId = `${canonicalName}#${canonicalTag}`;
       const avatarUrl = `https://ddragon.leagueoflegends.com/cdn/${version}/img/profileicon/${data.summoner.profileIconId}.png`;
       const summonerLevel = data.summoner.summonerLevel || 0;
-      const cleanCountry = country.trim();
 
-      const masteries = data.masteries || [];
-      const masteriesList = masteries.map(m => {
+      const masteriesList = (data.masteries || []).map(m => {
         const c = champById[String(m.championId)];
         return c ? {
           championId: m.championId,
@@ -287,26 +443,54 @@
 
       const top1 = masteriesList[0] || { id: '', name: 'Sin maestría', level: 0, points: 0 };
 
+      return {
+        riotId, canonicalName, canonicalTag, region,
+        avatarUrl, summonerLevel, masteriesList, top1
+      };
+    }
+
+    async function assertRiotIdAvailable(riotId, currentProfileId = null) {
+      const { data: existing } = await db
+        .from('gk_players')
+        .select('riot_id, profile_id, gk_profiles(is_claimed, is_reference)')
+        .eq('riot_id', riotId)
+        .maybeSingle();
+
+      if (existing && existing.profile_id && existing.profile_id !== currentProfileId) {
+        if (existing.gk_profiles && existing.gk_profiles.is_reference) {
+          throw new Error('Este Riot ID pertenece a un perfil de referencia. Pronto podrás reclamarlo verificando tu cuenta.');
+        }
+        throw new Error('Este Riot ID ya está vinculado a otro usuario de Project GK.');
+      }
+      return existing;
+    }
+
+    async function saveRiotDataForProfile(riotData, profileId, country, previousRiotId = null) {
+      if (previousRiotId && previousRiotId !== riotData.riotId) {
+        await db.from('gk_players').delete().eq('riot_id', previousRiotId);
+      }
+
       const { error: playerErr } = await db.from('gk_players').upsert({
-        riot_id: riotId,
-        name: canonicalName,
-        tag: canonicalTag,
-        region: region,
-        country: cleanCountry,
-        avatar: avatarUrl,
-        summoner_level: summonerLevel,
-        main_champ: top1.name,
-        main_champ_id: top1.id,
-        main_champ_level: top1.level,
-        pts: top1.points,
+        riot_id: riotData.riotId,
+        profile_id: profileId,
+        name: riotData.canonicalName,
+        tag: riotData.canonicalTag,
+        region: riotData.region,
+        country: country,
+        avatar: riotData.avatarUrl,
+        summoner_level: riotData.summonerLevel,
+        main_champ: riotData.top1.name,
+        main_champ_id: riotData.top1.id,
+        main_champ_level: riotData.top1.level,
+        pts: riotData.top1.points,
         updated_at: new Date().toISOString()
       });
 
-      if (playerErr) throw new Error('Error guardando jugador en Supabase: ' + playerErr.message);
+      if (playerErr) throw new Error('Error guardando cuenta de LoL: ' + playerErr.message);
 
-      if (masteriesList.length > 0) {
-        const masteryRows = masteriesList.map(m => ({
-          riot_id: riotId,
+      if (riotData.masteriesList.length > 0) {
+        const masteryRows = riotData.masteriesList.map(m => ({
+          riot_id: riotData.riotId,
           champion_id: m.championId,
           champion_name: m.name,
           champion_level: m.level,
@@ -316,150 +500,414 @@
         const { error: mErr } = await db.from('gk_masteries').upsert(masteryRows, { onConflict: 'riot_id,champion_id' });
         if (mErr) throw new Error('Error guardando maestrías: ' + mErr.message);
       }
-
-      const savedSession = {
-        riot_id: riotId,
-        gameName: canonicalName,
-        tagLine: canonicalTag,
-        region: region,
-        country: cleanCountry,
-        mainChamp: top1.name
-      };
-
-      activeUser = savedSession;
-      viewedProfileRiotId = riotId;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedSession));
-      updateTopBar();
-      return savedSession;
     }
 
-    // 4. FLUJO ONBOARDING Y MODO EXPLORADOR
-    async function handleOnboardingSubmit() {
-      const gameName = document.getElementById('ob-game-name').value.trim();
-      const tagLine = document.getElementById('ob-tag-line').value.trim().replace('#', '');
-      const region = document.getElementById('ob-region').value;
-      const country = document.getElementById('ob-country').value;
-      const btn = document.getElementById('ob-btn-submit');
-      const status = document.getElementById('ob-status');
+    // 3. AUTENTICACIÓN (DISCORD + SESIÓN)
+    async function loginWithDiscord() {
+      const status = document.getElementById('auth-status');
+      if (status) status.textContent = '';
+      const { error } = await db.auth.signInWithOAuth({
+        provider: 'discord',
+        options: { redirectTo: window.location.origin + '/' }
+      });
+      if (error && status) {
+        status.textContent = 'Error iniciando con Discord: ' + error.message;
+      }
+    }
 
-      if (!gameName || !tagLine || !country) {
+    async function signOutUser() {
+      await db.auth.signOut();
+      currentAuthUser = null;
+      activeProfile = null;
+      activeRiotPlayer = null;
+      viewedProfileId = null;
+      showScreen('screen-auth');
+    }
+
+    function handleTopbarAuthClick() {
+      if (currentAuthUser) {
+        signOutUser();
+      } else {
+        loginWithDiscord();
+      }
+    }
+
+    async function loadUserContext(authUser) {
+      currentAuthUser = authUser;
+
+      const { data: profile } = await db
+        .from('gk_profiles')
+        .select('*')
+        .eq('auth_user_id', authUser.id)
+        .maybeSingle();
+
+      if (!profile) {
+        const suggestedName = (
+          authUser.user_metadata?.custom_claims?.global_name ||
+          authUser.user_metadata?.full_name ||
+          authUser.user_metadata?.name ||
+          ''
+        ).trim();
+        document.getElementById('setup-username').value = suggestedName;
+        document.getElementById('setup-status').textContent = '';
+        showScreen('screen-setup');
+        return;
+      }
+
+      activeProfile = profile;
+      viewedProfileId = profile.id;
+
+      const { data: riotPlayer } = await db
+        .from('gk_players')
+        .select('*')
+        .eq('profile_id', profile.id)
+        .maybeSingle();
+
+      activeRiotPlayer = riotPlayer || null;
+
+      await openMainApp(activeRiotPlayer ? 'maestria' : 'nivel', activeRiotPlayer?.main_champ || '');
+    }
+
+    async function handleSetupSubmit() {
+      const username = document.getElementById('setup-username').value.trim();
+      const country = document.getElementById('setup-country').value;
+      const riotName = document.getElementById('setup-riot-name').value.trim();
+      const riotTag = document.getElementById('setup-riot-tag').value.trim().replace('#', '');
+      const riotRegion = document.getElementById('setup-riot-region').value;
+      const btn = document.getElementById('setup-btn-submit');
+      const status = document.getElementById('setup-status');
+
+      if (!username || username.length < 2 || !country) {
         status.className = 'text-[11px] text-center text-rose-400';
-        status.textContent = 'Completa Riot ID, Tag y País para continuar.';
+        status.textContent = 'Completa tu nombre de usuario y tu país.';
+        return;
+      }
+      if ((riotName && !riotTag) || (!riotName && riotTag)) {
+        status.className = 'text-[11px] text-center text-rose-400';
+        status.textContent = 'Si vas a conectar LoL ahora, ingresa tanto Riot ID como Tag.';
         return;
       }
 
       try {
         btn.disabled = true;
-        btn.textContent = 'Sincronizando Top 20 con Riot...';
+        btn.textContent = 'Creando perfil...';
         status.className = 'text-[11px] text-center text-amber-400';
-        status.textContent = `Buscando a ${gameName}#${tagLine}...`;
 
-        const session = await syncRiotAccount(gameName, tagLine, region, country);
+        // Verificar disponibilidad de username
+        const { data: dupUser } = await db
+          .from('gk_profiles')
+          .select('id')
+          .ilike('username', username)
+          .maybeSingle();
+        if (dupUser) throw new Error('Ese nombre de usuario ya está en uso. Prueba con otro.');
+
+        let riotData = null;
+        if (riotName && riotTag) {
+          status.textContent = `Sincronizando ${riotName}#${riotTag} con Riot...`;
+          riotData = await fetchRiotData(riotName, riotTag, riotRegion);
+          await assertRiotIdAvailable(riotData.riotId);
+        }
+
+        const discordAvatar = currentAuthUser?.user_metadata?.avatar_url || null;
+        const { data: newProfile, error: profErr } = await db
+          .from('gk_profiles')
+          .insert({
+            auth_user_id: currentAuthUser.id,
+            username: username,
+            country: country,
+            avatar_url: discordAvatar || riotData?.avatarUrl || null,
+            is_claimed: true,
+            is_reference: false
+          })
+          .select()
+          .single();
+
+        if (profErr) throw new Error('Error creando perfil: ' + profErr.message);
+
+        if (riotData) {
+          await saveRiotDataForProfile(riotData, newProfile.id, country);
+        }
 
         status.textContent = '';
-        showMainApp();
-        await loadFilterOptions(session.mainChamp, 'GLOBAL');
-        setRankingMode('maestria', false);
-        await renderLeaderboard();
-        switchTab('ranking');
-        showToast(`✅ ${session.riot_id} sincronizado (Top 20 guardado)`);
+        await loadUserContext(currentAuthUser);
+        showToast(riotData ? `Perfil creado y ${riotData.riotId} vinculado` : 'Perfil Project GK creado');
       } catch (err) {
         status.className = 'text-[11px] text-center text-rose-400';
-        status.textContent = `❌ ${err.message}`;
+        status.textContent = err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Sincronizar y ver mi ranking';
+        btn.textContent = 'Crear perfil y entrar';
       }
     }
 
     async function enterGuestMode() {
-      showMainApp();
-      await loadFilterOptions('', 'GLOBAL');
-      setRankingMode('nivel', false);
+      currentAuthUser = null;
+      activeProfile = null;
+      activeRiotPlayer = null;
+      await openMainApp('nivel', '');
+    }
+
+    async function openMainApp(initialMode = 'nivel', preferredChamp = '') {
+      showScreen('app-main');
+      updateTopBar();
+      await loadFilterOptions(preferredChamp, 'GLOBAL');
+      setRankingMode(initialMode, false);
       await renderLeaderboard();
       switchTab('ranking');
-    }
-
-    function openOnboardingModal() {
-      if (activeUser) {
-        document.getElementById('ob-game-name').value = activeUser.gameName || '';
-        document.getElementById('ob-tag-line').value = activeUser.tagLine || '';
-        document.getElementById('ob-region').value = activeUser.region || 'la2';
-        document.getElementById('ob-country').value = activeUser.country || '';
-      }
-      document.getElementById('ob-status').textContent = '';
-      document.getElementById('ob-btn-cancel').classList.remove('hidden');
-      document.getElementById('app-main').classList.add('hidden');
-      document.getElementById('screen-onboarding').classList.remove('hidden');
-    }
-
-    function closeOnboardingModal() {
-      document.getElementById('screen-onboarding').classList.add('hidden');
-      document.getElementById('app-main').classList.remove('hidden');
-    }
-
-    function showMainApp() {
-      document.getElementById('screen-onboarding').classList.add('hidden');
-      document.getElementById('app-main').classList.remove('hidden');
-      updateTopBar();
     }
 
     function updateTopBar() {
       const label = document.getElementById('topbar-user-label');
       const refreshBtn = document.getElementById('topbar-btn-refresh');
-      const switchBtn = document.getElementById('topbar-btn-switch');
+      const riotBtn = document.getElementById('topbar-btn-riot');
+      const authBtn = document.getElementById('topbar-btn-auth');
+      const adminBtn = document.getElementById('topbar-btn-admin-ref');
 
-      if (activeUser) {
-        const countryTag = activeUser.country ? ` • ${COUNTRY_FLAGS[activeUser.country] || ''}` : '';
-        label.textContent = `${activeUser.riot_id}${countryTag}`;
-        refreshBtn.classList.remove('hidden');
-        switchBtn.textContent = 'Cambiar';
+      if (isAdminMode) adminBtn.classList.remove('hidden');
+
+      if (activeProfile) {
+        label.textContent = `${activeProfile.username} • ${activeProfile.country}`;
+        riotBtn.classList.remove('hidden');
+        riotBtn.textContent = activeRiotPlayer ? 'Cambiar LoL' : '+ LoL';
+        if (activeRiotPlayer) {
+          refreshBtn.classList.remove('hidden');
+        } else {
+          refreshBtn.classList.add('hidden');
+        }
+        authBtn.textContent = 'Salir';
+        authBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-[11px] font-bold transition-all';
       } else {
         label.textContent = 'Modo Explorador';
         refreshBtn.classList.add('hidden');
-        switchBtn.textContent = 'Ingresar cuenta';
+        riotBtn.classList.add('hidden');
+        authBtn.textContent = 'Entrar con Discord';
+        authBtn.className = 'px-2.5 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all';
+      }
+    }
+
+    // 4. VINCULAR / ACTUALIZAR RIOT PARA USUARIO LOGUEADO
+    function openRiotModal() {
+      if (!activeProfile) return;
+      document.getElementById('modal-riot-username').textContent = activeProfile.username;
+      document.getElementById('mr-name').value = activeRiotPlayer?.name || '';
+      document.getElementById('mr-tag').value = activeRiotPlayer?.tag || '';
+      document.getElementById('mr-region').value = activeRiotPlayer?.region || 'la2';
+      document.getElementById('mr-status').textContent = '';
+      document.getElementById('modal-riot').classList.remove('hidden');
+    }
+
+    function closeRiotModal() {
+      document.getElementById('modal-riot').classList.add('hidden');
+    }
+
+    async function handleLinkRiotSubmit() {
+      if (!activeProfile) return;
+      const gameName = document.getElementById('mr-name').value.trim();
+      const tagLine = document.getElementById('mr-tag').value.trim().replace('#', '');
+      const region = document.getElementById('mr-region').value;
+      const btn = document.getElementById('mr-btn-submit');
+      const status = document.getElementById('mr-status');
+
+      if (!gameName || !tagLine) {
+        status.className = 'text-[11px] text-center text-rose-400';
+        status.textContent = 'Ingresa Riot ID y Tag.';
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = 'Sincronizando...';
+        status.className = 'text-[11px] text-center text-amber-400';
+        status.textContent = `Buscando a ${gameName}#${tagLine}...`;
+
+        const riotData = await fetchRiotData(gameName, tagLine, region);
+        await assertRiotIdAvailable(riotData.riotId, activeProfile.id);
+        await saveRiotDataForProfile(riotData, activeProfile.id, activeProfile.country, activeRiotPlayer?.riot_id);
+
+        if (!activeProfile.avatar_url) {
+          await db.from('gk_profiles').update({ avatar_url: riotData.avatarUrl }).eq('id', activeProfile.id);
+          activeProfile.avatar_url = riotData.avatarUrl;
+        }
+
+        const { data: updatedPlayer } = await db.from('gk_players').select('*').eq('profile_id', activeProfile.id).maybeSingle();
+        activeRiotPlayer = updatedPlayer;
+        updateTopBar();
+        closeRiotModal();
+
+        await loadFilterOptions(activeRiotPlayer.main_champ, document.getElementById('leaderboard-scope').value);
+        await renderLeaderboard();
+        if (currentTab === 'perfil') {
+          await openPlayerProfile(viewedProfileId || activeProfile.id, false);
+        }
+        showToast(`${riotData.riotId} vinculado (Top 20 guardado)`);
+      } catch (err) {
+        status.className = 'text-[11px] text-center text-rose-400';
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sincronizar cuenta';
       }
     }
 
     async function refreshActiveUser() {
-      if (!activeUser) return;
-      if (!activeUser.country) {
-        openOnboardingModal();
-        showToast('Selecciona tu país para actualizar tu cuenta.', true);
-        return;
-      }
+      if (!activeProfile || !activeRiotPlayer) return;
       const btn = document.getElementById('topbar-btn-refresh');
       try {
         btn.disabled = true;
         btn.textContent = '...';
-        const session = await syncRiotAccount(activeUser.gameName, activeUser.tagLine, activeUser.region, activeUser.country);
+        const riotData = await fetchRiotData(activeRiotPlayer.name, activeRiotPlayer.tag, activeRiotPlayer.region || 'la2');
+        await saveRiotDataForProfile(riotData, activeProfile.id, activeProfile.country, activeRiotPlayer.riot_id);
+
+        const { data: updatedPlayer } = await db.from('gk_players').select('*').eq('profile_id', activeProfile.id).maybeSingle();
+        activeRiotPlayer = updatedPlayer;
+
         const currentChamp = document.getElementById('leaderboard-champ').value;
         const currentScope = document.getElementById('leaderboard-scope').value;
-        await loadFilterOptions(currentChamp || session.mainChamp, currentScope);
+        await loadFilterOptions(currentChamp || activeRiotPlayer.main_champ, currentScope);
         await renderLeaderboard();
         if (currentTab === 'perfil') {
-          await openPlayerProfile(encodeURIComponent(viewedProfileRiotId || session.riot_id), false);
+          await openPlayerProfile(viewedProfileId || activeProfile.id, false);
         }
-        showToast('✅ Datos actualizados desde Riot');
+        showToast('Datos actualizados desde Riot');
       } catch (err) {
-        showToast(`❌ ${err.message}`, true);
+        showToast(err.message, true);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Actualizar';
       }
     }
 
-    // 5. CARGA DE FILTROS DINÁMICOS (CAMPEONES Y PAÍSES)
+    // 5. ADMIN (?admin=1): IMPORTAR PERFILES DE REFERENCIA (EJ. FAKER)
+    function openAdminRefModal() {
+      document.getElementById('ref-status').textContent = '';
+      document.getElementById('modal-ref').classList.remove('hidden');
+    }
+
+    function closeAdminRefModal() {
+      document.getElementById('modal-ref').classList.add('hidden');
+    }
+
+    async function handleAdminRefSubmit() {
+      const username = document.getElementById('ref-username').value.trim();
+      const country = document.getElementById('ref-country').value;
+      const riotName = document.getElementById('ref-riot-name').value.trim();
+      const riotTag = document.getElementById('ref-riot-tag').value.trim().replace('#', '');
+      const riotRegion = document.getElementById('ref-riot-region').value;
+      const btn = document.getElementById('ref-btn-submit');
+      const status = document.getElementById('ref-status');
+
+      if (!username || !country || !riotName || !riotTag) {
+        status.className = 'text-[11px] text-center text-rose-400';
+        status.textContent = 'Completa todos los campos.';
+        return;
+      }
+
+      try {
+        btn.disabled = true;
+        btn.textContent = 'Importando desde Riot...';
+        status.className = 'text-[11px] text-center text-purple-300';
+        status.textContent = `Consultando ${riotName}#${riotTag} (${riotRegion.toUpperCase()})...`;
+
+        const riotData = await fetchRiotData(riotName, riotTag, riotRegion);
+
+        // Revisar si ya existe ese Riot ID
+        const { data: existingPlayer } = await db
+          .from('gk_players')
+          .select('riot_id, profile_id, gk_profiles(id, is_claimed, is_reference)')
+          .eq('riot_id', riotData.riotId)
+          .maybeSingle();
+
+        let targetProfileId = null;
+
+        if (existingPlayer?.gk_profiles) {
+          if (existingPlayer.gk_profiles.is_claimed) {
+            throw new Error('Ese Riot ID ya está reclamado por un usuario real.');
+          }
+          targetProfileId = existingPlayer.gk_profiles.id;
+          await db.from('gk_profiles').update({
+            username: username,
+            country: country,
+            avatar_url: riotData.avatarUrl,
+            updated_at: new Date().toISOString()
+          }).eq('id', targetProfileId);
+        } else {
+          // Revisar si ya existe un perfil de referencia con ese username
+          const { data: existingProf } = await db
+            .from('gk_profiles')
+            .select('id, is_claimed')
+            .ilike('username', username)
+            .maybeSingle();
+
+          if (existingProf) {
+            if (existingProf.is_claimed) throw new Error('Ese nombre ya pertenece a un usuario real.');
+            targetProfileId = existingProf.id;
+            await db.from('gk_profiles').update({
+              country: country,
+              avatar_url: riotData.avatarUrl,
+              updated_at: new Date().toISOString()
+            }).eq('id', targetProfileId);
+          } else {
+            const { data: newRef, error: refErr } = await db
+              .from('gk_profiles')
+              .insert({
+                auth_user_id: null,
+                username: username,
+                country: country,
+                avatar_url: riotData.avatarUrl,
+                is_claimed: false,
+                is_reference: true
+              })
+              .select()
+              .single();
+            if (refErr) throw new Error('Error creando perfil de referencia: ' + refErr.message);
+            targetProfileId = newRef.id;
+          }
+        }
+
+        await saveRiotDataForProfile(riotData, targetProfileId, country);
+
+        // Activar el toggle automáticamente para verlo enseguida
+        includeReferences = true;
+        document.getElementById('toggle-references').checked = true;
+
+        closeAdminRefModal();
+        await loadFilterOptions(riotData.top1.name, 'GLOBAL');
+        await renderLeaderboard();
+        showToast(`Referencia cargada: ${username} (${riotData.riotId})`);
+      } catch (err) {
+        status.className = 'text-[11px] text-center text-rose-400';
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Importar perfil de referencia';
+      }
+    }
+
+    // 6. FILTROS DINÁMICOS + SWITCH DE REFERENCIAS
+    async function handleReferenceToggle() {
+      includeReferences = document.getElementById('toggle-references').checked;
+      const currentChamp = document.getElementById('leaderboard-champ').value;
+      const currentScope = document.getElementById('leaderboard-scope').value;
+      await loadFilterOptions(currentChamp, currentScope);
+      await renderLeaderboard();
+    }
+
     async function loadFilterOptions(preferredChamp = '', preferredScope = 'GLOBAL') {
       const champSelect = document.getElementById('leaderboard-champ');
       const scopeSelect = document.getElementById('leaderboard-scope');
 
       const [masteriesRes, playersRes] = await Promise.all([
-        db.from('gk_masteries').select('champion_name'),
-        db.from('gk_players').select('country')
+        db.from('gk_masteries').select('champion_name, gk_players(gk_profiles(is_reference))'),
+        db.from('gk_players').select('gk_profiles(country, is_reference)')
       ]);
 
-      const champs = [...new Set((masteriesRes.data || []).map(r => r.champion_name).filter(Boolean))]
+      const validMasteries = (masteriesRes.data || []).filter(r => {
+        const prof = r.gk_players?.gk_profiles;
+        if (!prof) return false;
+        return includeReferences ? true : !prof.is_reference;
+      });
+
+      const champs = [...new Set(validMasteries.map(r => r.champion_name).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b));
 
       champSelect.innerHTML = '';
@@ -477,20 +925,26 @@
         }
       }
 
-      const countries = [...new Set((playersRes.data || []).map(r => r.country).filter(Boolean))]
+      const validPlayers = (playersRes.data || []).filter(r => {
+        const prof = r.gk_profiles;
+        if (!prof) return false;
+        return includeReferences ? true : !prof.is_reference;
+      });
+
+      const countries = [...new Set(validPlayers.map(r => r.gk_profiles.country).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b));
 
-      scopeSelect.innerHTML = '<option value="GLOBAL">🌍 Global</option>';
+      scopeSelect.innerHTML = '<option value="GLOBAL">Global</option>';
       countries.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c;
-        opt.textContent = formatCountryLabel(c);
+        opt.textContent = c;
         scopeSelect.appendChild(opt);
       });
       scopeSelect.value = (preferredScope && countries.includes(preferredScope)) ? preferredScope : 'GLOBAL';
     }
 
-    // 6. RANKINGS (MAESTRÍA POR CAMPEÓN Y NIVEL DE INVOCADOR)
+    // 7. RANKINGS
     function setRankingMode(mode, shouldRender = true) {
       currentRankingMode = mode;
       const btnM = document.getElementById('rank-mode-maestria');
@@ -518,28 +972,45 @@
       container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Cargando...</p>';
 
       if (currentRankingMode === 'nivel') {
-        let query = db.from('gk_players').select('*').order('summoner_level', { ascending: false });
-        if (scope !== 'GLOBAL') query = query.eq('country', scope);
+        const { data: rows, error } = await db
+          .from('gk_players')
+          .select('*, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference)')
+          .order('summoner_level', { ascending: false });
 
-        const { data: players, error } = await query;
-        if (error || !players || players.length === 0) {
+        if (error || !rows) {
+          countBadge.textContent = '0 jugadores';
+          container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking.</p>';
+          return;
+        }
+
+        const filtered = rows.filter(r => {
+          const prof = r.gk_profiles;
+          if (!prof) return false;
+          if (!includeReferences && prof.is_reference) return false;
+          if (scope !== 'GLOBAL' && prof.country !== scope) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
           countBadge.textContent = '0 jugadores';
           container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay jugadores registrados para este filtro.</p>';
           return;
         }
 
-        countBadge.textContent = `${players.length} ${players.length === 1 ? 'jugador' : 'jugadores'}`;
-        container.innerHTML = players.map((p, i) => {
-          const isMe = activeUser && activeUser.riot_id === p.riot_id;
-          const subText = p.country ? formatCountryLabel(p.country) : 'Sin país';
+        countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
+        container.innerHTML = filtered.map((p, i) => {
+          const prof = p.gk_profiles;
+          const isMe = activeProfile && activeProfile.id === prof.id;
+          const avatar = prof.avatar_url || p.avatar;
+          const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
           return `
-            <button onclick="openPlayerProfile('${encodeURIComponent(p.riot_id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
+            <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-                <img src="${esc(p.avatar)}" class="w-10 h-10 shrink-0 rounded-full border border-slate-700" />
+                <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
                 <div class="min-w-0">
-                  <div class="font-extrabold text-white text-sm truncate">${esc(p.name)} ${isMe ? '<span class="text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${esc(subText)}</div>
+                  <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${esc(prof.country)}</div>
                 </div>
               </div>
               <div class="text-right shrink-0 pl-2">
@@ -555,13 +1026,13 @@
       const selectedChamp = document.getElementById('leaderboard-champ').value;
       if (!selectedChamp) {
         countBadge.textContent = '0 jugadores';
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay jugadores registrados. ¡Sincroniza la primera cuenta!</p>';
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay jugadores registrados con maestría.</p>';
         return;
       }
 
       const { data: rows, error } = await db
         .from('gk_masteries')
-        .select('riot_id, champion_name, champion_level, champion_points, gk_players(name, tag, avatar, country)')
+        .select('riot_id, champion_name, champion_level, champion_points, gk_players(name, tag, avatar, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference))')
         .eq('champion_name', selectedChamp)
         .order('champion_points', { ascending: false });
 
@@ -571,32 +1042,36 @@
         return;
       }
 
-      const filtered = scope === 'GLOBAL'
-        ? rows
-        : rows.filter(r => r.gk_players && r.gk_players.country === scope);
+      const filtered = rows.filter(r => {
+        const prof = r.gk_players?.gk_profiles;
+        if (!prof) return false;
+        if (!includeReferences && prof.is_reference) return false;
+        if (scope !== 'GLOBAL' && prof.country !== scope) return false;
+        return true;
+      });
 
       if (filtered.length === 0) {
         countBadge.textContent = '0 jugadores';
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Ningún jugador de ${esc(scope)} tiene a ${esc(selectedChamp)} en su Top 20.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Ningún jugador en este filtro tiene a ${esc(selectedChamp)} en su Top 20.</p>`;
         return;
       }
 
       countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
       container.innerHTML = filtered.map((m, i) => {
-        const p = m.gk_players || {};
-        const pName = p.name || m.riot_id;
-        const pAvatar = p.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
-        const isMe = activeUser && activeUser.riot_id === m.riot_id;
-        const countrySuffix = p.country ? ` • ${COUNTRY_FLAGS[p.country] || ''} ${p.country}` : '';
+        const p = m.gk_players;
+        const prof = p.gk_profiles;
+        const avatar = prof.avatar_url || p.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+        const isMe = activeProfile && activeProfile.id === prof.id;
+        const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
 
         return `
-          <button onclick="openPlayerProfile('${encodeURIComponent(m.riot_id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
+          <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-              <img src="${esc(pAvatar)}" class="w-10 h-10 shrink-0 rounded-full border border-slate-700" />
+              <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
               <div class="min-w-0">
-                <div class="font-extrabold text-white text-sm truncate">${esc(pName)} ${isMe ? '<span class="text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}</div>
-                <div class="text-[11px] text-amber-300/90 truncate">Maestría ${m.champion_level}${esc(countrySuffix)}</div>
+                <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
+                <div class="text-[11px] text-amber-300/90 truncate">Maestría ${m.champion_level} • ${esc(prof.country)}</div>
               </div>
             </div>
             <div class="text-right shrink-0 pl-2">
@@ -607,40 +1082,71 @@
       }).join('');
     }
 
-    // 7. PERFIL MINIMALISTA (CARGADO DIRECTO DESDE SUPABASE)
-    async function openPlayerProfile(encodedRiotId, shouldSwitchTab = true) {
-      const riotId = decodeURIComponent(encodedRiotId);
-      viewedProfileRiotId = riotId;
-
+    // 8. PERFIL UNIFICADO (POR PROFILE_ID)
+    async function openPlayerProfile(profileId, shouldSwitchTab = true) {
+      viewedProfileId = profileId;
       if (shouldSwitchTab) switchTab('perfil', false);
 
       const emptyBox = document.getElementById('perfil-empty');
       const contentBox = document.getElementById('perfil-content');
 
-      const { data: player, error } = await db
-        .from('gk_players')
+      const { data: profile, error } = await db
+        .from('gk_profiles')
         .select('*')
-        .eq('riot_id', riotId)
+        .eq('id', profileId)
         .maybeSingle();
 
-      if (error || !player) {
+      if (error || !profile) {
         contentBox.classList.add('hidden');
         emptyBox.classList.remove('hidden');
         return;
       }
 
+      const { data: player } = await db
+        .from('gk_players')
+        .select('*')
+        .eq('profile_id', profile.id)
+        .maybeSingle();
+
       emptyBox.classList.add('hidden');
       contentBox.classList.remove('hidden');
 
-      document.getElementById('profile-avatar').src = player.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
-      document.getElementById('profile-name').textContent = `${player.name} #${player.tag}`;
+      const avatar = profile.avatar_url || player?.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+      document.getElementById('profile-avatar').src = avatar;
+      document.getElementById('profile-name').textContent = profile.username;
 
-      const bioParts = [`Main ${player.main_champ || '--'}`];
-      if (player.country) bioParts.push(formatCountryLabel(player.country));
+      const refBadge = document.getElementById('profile-ref-badge');
+      if (profile.is_reference) {
+        refBadge.classList.remove('hidden');
+      } else {
+        refBadge.classList.add('hidden');
+      }
+
+      const bioParts = [profile.country];
+      if (player) bioParts.push(`LoL: ${player.name}#${player.tag}`);
       document.getElementById('profile-bio').textContent = bioParts.join(' • ');
 
-      const heroImg = document.getElementById('hero-bg-img');
       const banner = document.getElementById('profile-banner');
+      const lolEmpty = document.getElementById('profile-lol-empty');
+      const lolCard = document.getElementById('profile-lol-card');
+      const btnLinkLol = document.getElementById('profile-btn-link-lol');
+
+      if (!player) {
+        banner.style.backgroundImage = '';
+        lolCard.classList.add('hidden');
+        lolEmpty.classList.remove('hidden');
+        if (activeProfile && activeProfile.id === profile.id) {
+          btnLinkLol.classList.remove('hidden');
+        } else {
+          btnLinkLol.classList.add('hidden');
+        }
+        return;
+      }
+
+      lolEmpty.classList.add('hidden');
+      lolCard.classList.remove('hidden');
+
+      const heroImg = document.getElementById('hero-bg-img');
       if (player.main_champ_id) {
         const splashUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${player.main_champ_id}_0.jpg`;
         banner.style.backgroundImage = `url('${splashUrl}')`;
@@ -655,25 +1161,32 @@
       document.getElementById('hero-lvl-badge').textContent = `Maestría ${player.main_champ_level || '--'}`;
       document.getElementById('hero-metric-val').textContent = (player.pts || 0).toLocaleString('es-CL');
 
-      // Calcular puestos reales (# Global y # País) para su campeón destacado
-      let rankBadgeText = '🏆 #-- Global';
+      // Calcular puestos reales (# Global y # País)
+      let rankBadgeText = '#-- Global';
       if (player.main_champ) {
         const { data: champBoard } = await db
           .from('gk_masteries')
-          .select('riot_id, gk_players(country)')
+          .select('riot_id, gk_players(gk_profiles(country, is_reference))')
           .eq('champion_name', player.main_champ)
           .order('champion_points', { ascending: false });
 
         if (champBoard && champBoard.length > 0) {
-          const globalIdx = champBoard.findIndex(r => r.riot_id === player.riot_id);
-          const globalRank = globalIdx >= 0 ? `#${globalIdx + 1}` : '#--';
-          rankBadgeText = `🏆 ${globalRank} Global`;
+          const allowRef = includeReferences || profile.is_reference;
+          const validBoard = champBoard.filter(r => {
+            const prof = r.gk_players?.gk_profiles;
+            if (!prof) return false;
+            return allowRef ? true : !prof.is_reference;
+          });
 
-          if (player.country) {
-            const countryBoard = champBoard.filter(r => r.gk_players && r.gk_players.country === player.country);
+          const globalIdx = validBoard.findIndex(r => r.riot_id === player.riot_id);
+          const globalRank = globalIdx >= 0 ? `#${globalIdx + 1}` : '#--';
+          rankBadgeText = `${globalRank} Global`;
+
+          if (profile.country) {
+            const countryBoard = validBoard.filter(r => r.gk_players.gk_profiles.country === profile.country);
             const countryIdx = countryBoard.findIndex(r => r.riot_id === player.riot_id);
             if (countryIdx >= 0) {
-              rankBadgeText += ` · #${countryIdx + 1} ${player.country}`;
+              rankBadgeText += ` · #${countryIdx + 1} ${profile.country}`;
             }
           }
         }
@@ -681,7 +1194,7 @@
       document.getElementById('hero-rank-badge').textContent = rankBadgeText;
     }
 
-    // 8. NAVEGACIÓN ENTRE PESTAÑAS
+    // 9. NAVEGACIÓN ENTRE PESTAÑAS
     async function switchTab(tab, autoLoadOwnProfile = true) {
       currentTab = tab;
       ['ranking', 'perfil'].forEach(t => {
@@ -692,9 +1205,9 @@
       document.getElementById('tab-' + tab).className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition-all';
 
       if (tab === 'perfil' && autoLoadOwnProfile) {
-        const targetId = viewedProfileRiotId || (activeUser ? activeUser.riot_id : null);
+        const targetId = viewedProfileId || activeProfile?.id || null;
         if (targetId) {
-          await openPlayerProfile(encodeURIComponent(targetId), false);
+          await openPlayerProfile(targetId, false);
         } else {
           document.getElementById('perfil-content').classList.add('hidden');
           document.getElementById('perfil-empty').classList.remove('hidden');
@@ -702,44 +1215,29 @@
       }
     }
 
-    // 9. INICIO DE LA APP
+    // 10. INICIO DE LA APP
     window.addEventListener('DOMContentLoaded', async () => {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const { data: existing } = await db
-            .from('gk_players')
-            .select('riot_id, name, tag, region, country, main_champ')
-            .eq('riot_id', parsed.riot_id)
-            .maybeSingle();
+      populateCountrySelect('setup-country');
+      populateCountrySelect('ref-country');
 
-          if (existing) {
-            activeUser = {
-              riot_id: existing.riot_id,
-              gameName: existing.name,
-              tagLine: existing.tag,
-              region: existing.region || 'la2',
-              country: existing.country || '',
-              mainChamp: existing.main_champ || ''
-            };
-            viewedProfileRiotId = existing.riot_id;
-            showMainApp();
-            await loadFilterOptions(activeUser.mainChamp, 'GLOBAL');
-            setRankingMode('maestria', false);
-            await renderLeaderboard();
-            switchTab('ranking');
-            return;
-          } else {
-            document.getElementById('ob-game-name').value = parsed.gameName || '';
-            document.getElementById('ob-tag-line').value = parsed.tagLine || '';
-            document.getElementById('ob-region').value = parsed.region || 'la2';
-            document.getElementById('ob-country').value = parsed.country || '';
-          }
-        }
-      } catch (e) {
-        localStorage.removeItem(STORAGE_KEY);
+      const { data: { session } } = await db.auth.getSession();
+      if (session?.user) {
+        await loadUserContext(session.user);
+      } else {
+        showScreen('screen-auth');
       }
+
+      db.auth.onAuthStateChange(async (event, newSession) => {
+        if (event === 'SIGNED_IN' && newSession?.user && newSession.user.id !== currentAuthUser?.id) {
+          await loadUserContext(newSession.user);
+        } else if (event === 'SIGNED_OUT') {
+          currentAuthUser = null;
+          activeProfile = null;
+          activeRiotPlayer = null;
+          viewedProfileId = null;
+          showScreen('screen-auth');
+        }
+      });
     });
   </script>
 </body>
