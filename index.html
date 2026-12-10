@@ -10,6 +10,7 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #060913; color: #f8fafc; }
     .hextech-border { border: 1px solid rgba(212, 175, 55, 0.45); }
+    .steam-border { border: 1px solid rgba(56, 189, 248, 0.35); }
   </style>
 </head>
 <body class="min-h-screen py-6 px-4 flex flex-col items-center">
@@ -22,7 +23,7 @@
     <div class="text-center mb-6">
       <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 text-amber-400 border border-amber-500/30 mb-3">Project GK • Beta</span>
       <h1 class="text-2xl font-black text-white tracking-tight">Tu identidad gamer, verificada</h1>
-      <p class="text-xs text-slate-400 mt-1.5">Crea tu perfil unificado, conecta tus juegos y compite con datos oficiales en los rankings.</p>
+      <p class="text-xs text-slate-400 mt-1.5">Crea tu perfil unificado, conecta Steam y League of Legends, y compite con datos oficiales.</p>
     </div>
 
     <div class="space-y-3">
@@ -45,7 +46,7 @@
     <div class="text-center mb-5">
       <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-teal-400/15 text-teal-300 border border-teal-500/30 mb-2">Paso final</span>
       <h1 class="text-xl font-black text-white tracking-tight">Configura tu perfil Project GK</h1>
-      <p class="text-xs text-slate-400 mt-1">Esta será tu identidad para todos los juegos que conectes.</p>
+      <p class="text-xs text-slate-400 mt-1">Esta será tu identidad para Steam, LoL y los próximos juegos que conectes.</p>
     </div>
 
     <div class="space-y-3">
@@ -103,6 +104,21 @@
     </div>
   </div>
 
+  <!-- MODAL: PROGRESO DE SINCRONIZACIÓN DE STEAM -->
+  <div id="modal-steam-sync" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-[2rem] border border-sky-500/40 bg-[#0b101e] p-6 shadow-2xl text-center">
+      <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-3">Steam • Sincronizando</span>
+      <h2 id="sync-title" class="text-base font-black text-white">Conectando con Steam...</h2>
+      <p id="sync-subtitle" class="text-xs text-slate-400 mt-1 mb-4">Leyendo biblioteca y preparando Top 50...</p>
+
+      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 mb-3">
+        <div id="sync-bar" class="h-full bg-gradient-to-r from-sky-500 to-teal-400 transition-all duration-300" style="width: 8%"></div>
+      </div>
+
+      <p id="sync-stats" class="text-[11px] font-bold text-sky-300 min-h-[16px]"></p>
+    </div>
+  </div>
+
   <!-- MODAL: VINCULAR / CAMBIAR CUENTA DE RIOT -->
   <div id="modal-riot" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
@@ -154,7 +170,7 @@
         <h2 class="text-lg font-black text-white">Cargar Perfil de Referencia</h2>
         <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">Admin</span>
       </div>
-      <p class="text-xs text-slate-400 mb-4">Importa un pro o streamer sin reclamar para comparar en el ranking.</p>
+      <p class="text-xs text-slate-400 mb-4">Importa un pro o streamer de LoL sin reclamar para comparar en el ranking.</p>
 
       <div class="space-y-3">
         <div class="grid grid-cols-2 gap-2">
@@ -209,16 +225,22 @@
   <div id="app-main" class="hidden w-full max-w-md flex flex-col items-center">
 
     <!-- BARRA SUPERIOR COMPACTA -->
-    <div class="w-full mb-3 bg-slate-900/95 px-4 py-2.5 rounded-2xl border border-slate-800 flex items-center justify-between gap-2 shadow-lg">
-      <div class="min-w-0">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Project GK</div>
-        <div id="topbar-user-label" class="text-xs font-extrabold text-white truncate">Modo Explorador</div>
+    <div class="w-full mb-3 bg-slate-900/95 px-4 py-3 rounded-2xl border border-slate-800 shadow-lg space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Project GK</div>
+          <div id="topbar-user-label" class="text-xs font-extrabold text-white truncate">Modo Explorador</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openAdminRefModal()" id="topbar-btn-admin-ref" class="hidden px-2 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-[11px] font-bold transition-all">+ Ref</button>
+          <button onclick="handleTopbarAuthClick()" id="topbar-btn-auth" class="px-2.5 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all">Entrar</button>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openAdminRefModal()" id="topbar-btn-admin-ref" class="hidden px-2 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-[11px] font-bold transition-all">+ Ref</button>
-        <button onclick="refreshActiveUser()" id="topbar-btn-refresh" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-400 text-[11px] font-bold transition-all">Actualizar</button>
-        <button onclick="openRiotModal()" id="topbar-btn-riot" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all">LoL</button>
-        <button onclick="handleTopbarAuthClick()" id="topbar-btn-auth" class="px-2.5 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all">Entrar</button>
+
+      <!-- ACCIONES POR PLATAFORMA (SOLO LOGUEADO) -->
+      <div id="topbar-platforms" class="hidden pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-2">
+        <div id="pill-steam" class="flex items-center gap-1"></div>
+        <div id="pill-lol" class="flex items-center gap-1"></div>
       </div>
     </div>
     <p id="global-toast" class="hidden w-full text-center text-[11px] font-semibold mb-3"></p>
@@ -231,26 +253,55 @@
 
     <!-- PANTALLA 1: RANKINGS -->
     <div id="screen-ranking" class="w-full rounded-[2rem] overflow-hidden border border-slate-800 shadow-2xl bg-[#0b101e] p-5">
-      <div class="flex justify-between items-center mb-4">
+      <div class="flex justify-between items-center mb-3.5">
         <h1 class="text-xl font-black text-white">Rankings</h1>
         <span id="ranking-count-badge" class="text-[10px] font-bold text-slate-400 bg-slate-900 px-2.5 py-1 rounded-full border border-slate-800">0 jugadores</span>
       </div>
 
-      <!-- SELECTOR DE TIPO DE RANKING -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-4">
-        <button onclick="setRankingMode('maestria')" id="rank-mode-maestria" class="py-2 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all">Maestría por Campeón</button>
-        <button onclick="setRankingMode('nivel')" id="rank-mode-nivel" class="py-2 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Nivel de Invocador</button>
+      <!-- SELECTOR DE PLATAFORMA: STEAM | LOL -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-3">
+        <button onclick="setRankingPlatform('steam')" id="plat-btn-steam" class="py-2 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all">Steam</button>
+        <button onclick="setRankingPlatform('lol')" id="plat-btn-lol" class="py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white border border-transparent transition-all">League of Legends</button>
       </div>
 
-      <!-- FILTROS -->
-      <div class="space-y-2.5 mb-4">
+      <!-- CONTROLES STEAM -->
+      <div id="controls-steam" class="space-y-2.5 mb-3">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800/80">
+          <button onclick="setSteamMode('platinos')" id="steam-mode-platinos" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-sky-300 transition-all">Juegos al 100%</button>
+          <button onclick="setSteamMode('juego')" id="steam-mode-juego" class="py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Por Juego</button>
+        </div>
+
+        <div id="steam-game-filter-wrapper" class="hidden space-y-2">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">Juego de Steam</label>
+            <select id="leaderboard-steam-game" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-sky-500/40 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
+              <option value="">Sin juegos aún</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800/80">
+            <button onclick="setSteamGameSort('logros')" id="steam-subsort-logros" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300 transition-all">Ordenar por % Logros</button>
+            <button onclick="setSteamGameSort('horas')" id="steam-subsort-horas" class="py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Ordenar por Horas</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLES LOL -->
+      <div id="controls-lol" class="hidden space-y-2.5 mb-3">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800/80">
+          <button onclick="setLolMode('maestria')" id="rank-mode-maestria" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all">Maestría por Campeón</button>
+          <button onclick="setLolMode('nivel')" id="rank-mode-nivel" class="py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Nivel de Invocador</button>
+        </div>
+
         <div id="champ-filter-wrapper">
           <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Campeón</label>
           <select id="leaderboard-champ" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
-            <option value="">Cargando campeones...</option>
+            <option value="">Sin campeones aún</option>
           </select>
         </div>
+      </div>
 
+      <!-- FILTROS COMPARTIDOS (ALCANCE + REFERENCIAS) -->
+      <div class="space-y-2.5 mb-4">
         <div>
           <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Alcance</label>
           <select id="leaderboard-scope" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
@@ -258,7 +309,6 @@
           </select>
         </div>
 
-        <!-- SWITCH PERFILES DE REFERENCIA -->
         <label class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer select-none">
           <div>
             <div class="text-[11px] font-bold text-slate-200">Incluir perfiles de referencia</div>
@@ -306,17 +356,63 @@
           </div>
         </div>
 
-        <!-- ZONA DESTACADA ÚNICA -->
-        <div class="p-6">
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-2.5">Destacado • League of Legends</div>
+        <!-- SECCIÓN 1: VITRINA DE STEAM -->
+        <div class="p-6 border-b border-slate-800/80">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">Vitrina • Steam</div>
+            <span id="steam-kpi-perfect-rank" class="hidden text-[10px] font-black px-2.5 py-0.5 rounded-full bg-sky-400/15 text-sky-300 border border-sky-500/30">#-- Global</span>
+          </div>
 
-          <!-- SIN LOL VINCULADO -->
+          <!-- SIN STEAM VINCULADO -->
+          <div id="profile-steam-empty" class="hidden p-5 rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 text-center">
+            <p class="text-xs text-slate-400 mb-3">Este perfil aún no tiene una cuenta de Steam vinculada.</p>
+            <button onclick="connectSteam()" id="profile-btn-link-steam" class="hidden px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-all">Conectar con Steam</button>
+          </div>
+
+          <!-- STEAM PRIVADO -->
+          <div id="profile-steam-private" class="hidden p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2">
+            <div class="text-xs font-extrabold text-amber-300">Detalles de juegos en privado en Steam</div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">Steam no permite leer horas ni logros porque los <b>Detalles de juegos</b> están privados. Cámbialo a <b>Público</b> en tu configuración de Steam y vuelve a sincronizar.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-[11px] font-bold">Abrir privacidad en Steam ↗</a>
+              <button onclick="refreshSteamUser(true)" id="profile-btn-resync-steam" class="hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold">Reintentar sincronización</button>
+            </div>
+          </div>
+
+          <!-- CONTENIDO STEAM PÚBLICO -->
+          <div id="profile-steam-content" class="hidden space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-3 rounded-xl bg-slate-950/90 border border-sky-500/30 text-center">
+                <div id="steam-kpi-perfect" class="text-lg font-black text-amber-400 leading-none">0</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400 mt-1">Al 100%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-center">
+                <div id="steam-kpi-achievements" class="text-lg font-black text-white leading-none">0</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400 mt-1">Logros</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-center">
+                <div id="steam-kpi-hours" class="text-lg font-black text-sky-300 leading-none">0 h</div>
+                <div class="text-[9px] font-bold uppercase text-slate-400 mt-1">Horas totales</div>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <div id="profile-steam-games-title" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Juegos completados al 100%</div>
+              <div id="profile-steam-games-list" class="space-y-2"></div>
+              <button onclick="toggleShowAllSteamGames()" id="profile-steam-toggle-all" class="hidden w-full mt-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-sky-300 transition-all"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 2: DESTACADO LEAGUE OF LEGENDS -->
+        <div class="p-6">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 mb-2.5">Destacado • League of Legends</div>
+
           <div id="profile-lol-empty" class="hidden p-5 rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 text-center">
             <p class="text-xs text-slate-400 mb-3">Este perfil aún no tiene una cuenta de League of Legends vinculada.</p>
             <button onclick="openRiotModal()" id="profile-btn-link-lol" class="hidden px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">Vincular League of Legends</button>
           </div>
 
-          <!-- TARJETA CAMPEÓN PRINCIPAL -->
           <div id="profile-lol-card" class="relative rounded-2xl overflow-hidden hextech-border h-48 shadow-2xl bg-slate-900">
             <img id="hero-bg-img" src="" class="absolute inset-0 w-full h-full object-cover object-top hidden" />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/25"></div>
@@ -357,21 +453,56 @@
       'Alemania', 'Reino Unido', 'China', 'Japón', 'Otro'
     ];
 
-    const isAdminMode = new URLSearchParams(window.location.search).get('admin') === '1';
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAdminMode = urlParams.get('admin') === '1';
+    let pendingSteamId = (urlParams.get('steam_verified') === '1' && urlParams.get('steam_id')) ? urlParams.get('steam_id') : null;
+    let pendingSteamError = urlParams.get('steam_error') || null;
+
+    if (pendingSteamId || pendingSteamError) {
+      const cleanUrl = window.location.pathname + (isAdminMode ? '?admin=1' : '');
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
 
     let currentAuthUser = null;
-    let activeProfile = null;     // fila en gk_profiles
-    let activeRiotPlayer = null;  // fila en gk_players
+    let activeProfile = null;       // gk_profiles
+    let activeRiotPlayer = null;    // gk_players
+    let activeSteamAccount = null;  // gk_steam_accounts
+
     let currentTab = 'ranking';
-    let currentRankingMode = 'maestria'; // 'maestria' | 'nivel'
+    let currentPlatform = 'steam';      // 'steam' | 'lol'
+    let currentSteamMode = 'platinos';  // 'platinos' | 'juego'
+    let currentSteamGameSort = 'logros';// 'logros' | 'horas'
+    let currentLolMode = 'maestria';    // 'maestria' | 'nivel'
     let includeReferences = false;
     let viewedProfileId = null;
+    let profileSteamGamesCache = [];
+    let showAllSteamGames = false;
     let ddCache = null;
 
     function esc(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatHours(minutes) {
+      const m = Number(minutes || 0);
+      if (m <= 0) return '0 h';
+      if (m < 60) return `${m} min`;
+      const h = m / 60;
+      if (h < 100) return `${h.toFixed(1).replace('.', ',')} h`;
+      return `${Math.round(h).toLocaleString('es-CL')} h`;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function steamHeaderUrl(appId) {
+      return `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`;
     }
 
     function populateCountrySelect(selectId) {
@@ -399,10 +530,259 @@
       el.className = `w-full text-center text-[11px] font-semibold mb-3 ${isError ? 'text-rose-400' : 'text-teal-400'}`;
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 4000);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 5000);
     }
 
-    // 2. DATA DRAGON + CONSULTA RIOT
+    // 2. STEAM OPENID + SINCRONIZACIÓN POR LOTES (TOP 50 + CACHÉ)
+    function connectSteam() {
+      if (!activeProfile) {
+        showToast('Inicia sesión primero para conectar Steam.', true);
+        return;
+      }
+      window.location.href = '/.netlify/functions/steam-auth?action=login';
+    }
+
+    function openSteamSyncModal(title, subtitle, pct = 8, stats = '') {
+      document.getElementById('sync-title').textContent = title;
+      document.getElementById('sync-subtitle').textContent = subtitle;
+      document.getElementById('sync-bar').style.width = `${Math.max(5, Math.min(100, pct))}%`;
+      document.getElementById('sync-stats').textContent = stats;
+      document.getElementById('modal-steam-sync').classList.remove('hidden');
+    }
+
+    function closeSteamSyncModal() {
+      document.getElementById('modal-steam-sync').classList.add('hidden');
+    }
+
+    async function linkAndSyncSteam(steamId, forceFullScan = false) {
+      if (!activeProfile) return;
+
+      try {
+        openSteamSyncModal('Conectando con Steam...', 'Verificando cuenta y leyendo biblioteca...', 10);
+
+        // 1. Verificar que el SteamID no pertenezca a otro usuario
+        const { data: existingOwner } = await db
+          .from('gk_steam_accounts')
+          .select('steam_id, profile_id')
+          .eq('steam_id', steamId)
+          .maybeSingle();
+
+        if (existingOwner && existingOwner.profile_id && existingOwner.profile_id !== activeProfile.id) {
+          throw new Error('Esta cuenta de Steam ya está vinculada a otro usuario de Project GK.');
+        }
+
+        // Si el usuario está reemplazando su propia cuenta de Steam por otra distinta
+        if (activeSteamAccount && activeSteamAccount.steam_id !== steamId) {
+          await db.from('gk_steam_accounts').delete().eq('steam_id', activeSteamAccount.steam_id);
+        }
+
+        // 2. Traer resumen + biblioteca completa + Top 50
+        const ovRes = await fetch(`/.netlify/functions/steam-sync?mode=overview&steamId=${encodeURIComponent(steamId)}`);
+        const overview = await ovRes.json();
+        if (!ovRes.ok || overview.error) {
+          throw new Error(overview.error || `Error consultando Steam (HTTP ${ovRes.status})`);
+        }
+
+        const nowIso = new Date().toISOString();
+        const { error: accErr } = await db.from('gk_steam_accounts').upsert({
+          steam_id: overview.steamId,
+          profile_id: activeProfile.id,
+          persona_name: overview.personaName,
+          avatar_url: overview.avatarUrl,
+          profile_url: overview.profileUrl,
+          is_public: overview.isPublic,
+          total_games: overview.totalGames,
+          total_playtime_minutes: overview.totalPlaytimeMinutes,
+          last_synced_at: nowIso,
+          updated_at: nowIso
+        });
+        if (accErr) throw new Error('Error guardando cuenta de Steam: ' + accErr.message);
+
+        if (!activeProfile.avatar_url && overview.avatarUrl) {
+          await db.from('gk_profiles').update({ avatar_url: overview.avatarUrl }).eq('id', activeProfile.id);
+          activeProfile.avatar_url = overview.avatarUrl;
+        }
+
+        // Si la biblioteca está privada, avisar y cerrar limpio
+        if (!overview.isPublic) {
+          const { data: refreshedAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
+          activeSteamAccount = refreshedAcc;
+          updateTopBar();
+          closeSteamSyncModal();
+          await openPlayerProfile(activeProfile.id, true);
+          showToast('Steam conectado, pero tus Detalles de juegos están en privado.', true);
+          return;
+        }
+
+        const top50 = overview.top50 || [];
+        if (top50.length === 0) {
+          await db.from('gk_steam_accounts').update({
+            perfect_games_count: 0,
+            total_achievements: 0,
+            updated_at: new Date().toISOString()
+          }).eq('steam_id', overview.steamId);
+          const { data: refreshedAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
+          activeSteamAccount = refreshedAcc;
+          updateTopBar();
+          closeSteamSyncModal();
+          await refreshSteamUIAfterSync();
+          showToast('Steam conectado (sin juegos con tiempo registrado).');
+          return;
+        }
+
+        // 3. Caché inteligente: comparar horas actuales vs horas ya escaneadas en Supabase
+        const { data: cachedGames } = await db
+          .from('gk_steam_games')
+          .select('app_id, scanned_playtime_minutes, achievements_checked_at, is_perfect')
+          .eq('steam_id', overview.steamId);
+
+        const cacheMap = {};
+        (cachedGames || []).forEach(g => { cacheMap[g.app_id] = g; });
+
+        const toScan = forceFullScan
+          ? top50
+          : top50.filter(g => {
+              const prev = cacheMap[g.appId];
+              return !prev || !prev.achievements_checked_at || prev.scanned_playtime_minutes !== g.playtimeMinutes;
+            });
+
+        let scannedCount = 0;
+        let perfectFoundNow = 0;
+        let becamePrivate = false;
+        const BATCH_SIZE = 8;
+
+        if (toScan.length > 0) {
+          openSteamSyncModal(
+            `Escaneando Top ${top50.length} de Steam`,
+            `Analizando logros de ${toScan.length} ${toScan.length === 1 ? 'juego actualizado' : 'juegos'}...`,
+            18,
+            `0 / ${toScan.length} escaneados`
+          );
+
+          for (let i = 0; i < toScan.length; i += BATCH_SIZE) {
+            const batch = toScan.slice(i, i + BATCH_SIZE);
+            const appIdsParam = batch.map(g => g.appId).join(',');
+            const achRes = await fetch(`/.netlify/functions/steam-sync?mode=achievements&steamId=${encodeURIComponent(overview.steamId)}&appIds=${appIdsParam}`);
+            const achData = await achRes.json();
+
+            if (!achRes.ok || achData.error) {
+              throw new Error(achData.error || `Error leyendo logros (HTTP ${achRes.status})`);
+            }
+
+            const resultsByApp = {};
+            (achData.results || []).forEach(r => { resultsByApp[r.appId] = r; });
+
+            if ((achData.results || []).some(r => r.privateError)) {
+              becamePrivate = true;
+              break;
+            }
+
+            const batchTime = new Date().toISOString();
+            const rowsToUpsert = [];
+
+            batch.forEach(g => {
+              const r = resultsByApp[g.appId];
+              if (!r || r.failed) return;
+              if (r.isPerfect) perfectFoundNow++;
+              rowsToUpsert.push({
+                steam_id: overview.steamId,
+                app_id: g.appId,
+                name: g.name,
+                playtime_minutes: g.playtimeMinutes,
+                scanned_playtime_minutes: g.playtimeMinutes,
+                has_achievements: Boolean(r.hasAchievements),
+                achievements_unlocked: r.unlocked || 0,
+                achievements_total: r.total || 0,
+                completion_pct: r.completionPct || 0,
+                is_perfect: Boolean(r.isPerfect),
+                completed_at: r.completedAt || null,
+                max_same_minute_unlocks: r.maxSameMinuteUnlocks || 0,
+                achievements_checked_at: batchTime,
+                updated_at: batchTime
+              });
+            });
+
+            if (rowsToUpsert.length > 0) {
+              const { error: gErr } = await db
+                .from('gk_steam_games')
+                .upsert(rowsToUpsert, { onConflict: 'steam_id,app_id' });
+              if (gErr) throw new Error('Error guardando logros en Supabase: ' + gErr.message);
+            }
+
+            scannedCount += batch.length;
+            const pct = 18 + Math.round((scannedCount / toScan.length) * 76);
+            openSteamSyncModal(
+              `Escaneando Top ${top50.length} de Steam`,
+              `Procesando logros y juegos al 100%...`,
+              pct,
+              `${scannedCount} / ${toScan.length} juegos · ${perfectFoundNow} al 100% detectados`
+            );
+          }
+        }
+
+        if (becamePrivate) {
+          await db.from('gk_steam_accounts').update({ is_public: false, updated_at: new Date().toISOString() }).eq('steam_id', overview.steamId);
+          const { data: refreshedAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
+          activeSteamAccount = refreshedAcc;
+          updateTopBar();
+          closeSteamSyncModal();
+          await openPlayerProfile(activeProfile.id, true);
+          showToast('Tus logros en Steam están en privado. Haz públicos tus Detalles de juegos.', true);
+          return;
+        }
+
+        // 4. Recalcular totales reales desde gk_steam_games
+        openSteamSyncModal('Cerrando sincronización...', 'Calculando ranking de juegos al 100%...', 98);
+        const { data: allMyGames } = await db
+          .from('gk_steam_games')
+          .select('is_perfect, achievements_unlocked')
+          .eq('steam_id', overview.steamId);
+
+        const perfectCount = (allMyGames || []).filter(g => g.is_perfect).length;
+        const totalAch = (allMyGames || []).reduce((acc, g) => acc + (g.achievements_unlocked || 0), 0);
+
+        await db.from('gk_steam_accounts').update({
+          is_public: true,
+          perfect_games_count: perfectCount,
+          total_achievements: totalAch,
+          last_synced_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        }).eq('steam_id', overview.steamId);
+
+        const { data: finalAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
+        activeSteamAccount = finalAcc;
+
+        closeSteamSyncModal();
+        await refreshSteamUIAfterSync();
+
+        const msg = toScan.length === 0
+          ? `Steam al día: ${perfectCount} juegos al 100% · ${formatHours(overview.totalPlaytimeMinutes)}`
+          : `Steam sincronizado: ${perfectCount} juegos al 100% · ${totalAch.toLocaleString('es-CL')} logros`;
+        showToast(msg);
+      } catch (err) {
+        closeSteamSyncModal();
+        showToast(err.message, true);
+      }
+    }
+
+    async function refreshSteamUser(forceFullScan = false) {
+      if (!activeSteamAccount) {
+        connectSteam();
+        return;
+      }
+      await linkAndSyncSteam(activeSteamAccount.steam_id, forceFullScan);
+    }
+
+    async function refreshSteamUIAfterSync() {
+      updateTopBar();
+      currentPlatform = 'steam';
+      await loadFilterOptions('', '', document.getElementById('leaderboard-scope').value);
+      setRankingPlatform('steam', false);
+      await renderLeaderboard();
+      await openPlayerProfile(activeProfile.id, true);
+    }
+
+    // 3. DATA DRAGON + CONSULTA RIOT
     async function getDataDragon() {
       if (ddCache) return ddCache;
       const verRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
@@ -502,7 +882,7 @@
       }
     }
 
-    // 3. AUTENTICACIÓN (DISCORD + SESIÓN)
+    // 4. AUTENTICACIÓN (DISCORD + SESIÓN)
     async function loginWithDiscord() {
       const status = document.getElementById('auth-status');
       if (status) status.textContent = '';
@@ -520,6 +900,7 @@
       currentAuthUser = null;
       activeProfile = null;
       activeRiotPlayer = null;
+      activeSteamAccount = null;
       viewedProfileId = null;
       showScreen('screen-auth');
     }
@@ -557,15 +938,30 @@
       activeProfile = profile;
       viewedProfileId = profile.id;
 
-      const { data: riotPlayer } = await db
-        .from('gk_players')
-        .select('*')
-        .eq('profile_id', profile.id)
-        .maybeSingle();
+      const [riotRes, steamRes] = await Promise.all([
+        db.from('gk_players').select('*').eq('profile_id', profile.id).maybeSingle(),
+        db.from('gk_steam_accounts').select('*').eq('profile_id', profile.id).maybeSingle()
+      ]);
 
-      activeRiotPlayer = riotPlayer || null;
+      activeRiotPlayer = riotRes.data || null;
+      activeSteamAccount = steamRes.data || null;
 
-      await openMainApp(activeRiotPlayer ? 'maestria' : 'nivel', activeRiotPlayer?.main_champ || '');
+      const defaultPlatform = (pendingSteamId || activeSteamAccount) ? 'steam' : (activeRiotPlayer ? 'lol' : 'steam');
+      await openMainApp(defaultPlatform, activeRiotPlayer?.main_champ || '');
+
+      if (pendingSteamError) {
+        const errCode = pendingSteamError;
+        pendingSteamError = null;
+        if (errCode !== 'cancelled') {
+          showToast('No se pudo validar tu cuenta de Steam. Intenta de nuevo.', true);
+        }
+      }
+
+      if (pendingSteamId) {
+        const sid = pendingSteamId;
+        pendingSteamId = null;
+        await linkAndSyncSteam(sid, false);
+      }
     }
 
     async function handleSetupSubmit() {
@@ -593,7 +989,6 @@
         btn.textContent = 'Creando perfil...';
         status.className = 'text-[11px] text-center text-amber-400';
 
-        // Verificar disponibilidad de username
         const { data: dupUser } = await db
           .from('gk_profiles')
           .select('id')
@@ -644,48 +1039,66 @@
       currentAuthUser = null;
       activeProfile = null;
       activeRiotPlayer = null;
-      await openMainApp('nivel', '');
+      activeSteamAccount = null;
+      await openMainApp('steam', '');
     }
 
-    async function openMainApp(initialMode = 'nivel', preferredChamp = '') {
+    async function openMainApp(initialPlatform = 'steam', preferredChamp = '') {
       showScreen('app-main');
       updateTopBar();
-      await loadFilterOptions(preferredChamp, 'GLOBAL');
-      setRankingMode(initialMode, false);
+      await loadFilterOptions(preferredChamp, '', 'GLOBAL');
+      setRankingPlatform(initialPlatform, false);
+      setSteamMode('platinos', false);
+      setLolMode(activeRiotPlayer ? 'maestria' : 'nivel', false);
       await renderLeaderboard();
       switchTab('ranking');
     }
 
     function updateTopBar() {
       const label = document.getElementById('topbar-user-label');
-      const refreshBtn = document.getElementById('topbar-btn-refresh');
-      const riotBtn = document.getElementById('topbar-btn-riot');
       const authBtn = document.getElementById('topbar-btn-auth');
       const adminBtn = document.getElementById('topbar-btn-admin-ref');
+      const platBar = document.getElementById('topbar-platforms');
+      const pillSteam = document.getElementById('pill-steam');
+      const pillLol = document.getElementById('pill-lol');
 
       if (isAdminMode) adminBtn.classList.remove('hidden');
 
       if (activeProfile) {
         label.textContent = `${activeProfile.username} • ${activeProfile.country}`;
-        riotBtn.classList.remove('hidden');
-        riotBtn.textContent = activeRiotPlayer ? 'Cambiar LoL' : '+ LoL';
-        if (activeRiotPlayer) {
-          refreshBtn.classList.remove('hidden');
-        } else {
-          refreshBtn.classList.add('hidden');
-        }
         authBtn.textContent = 'Salir';
         authBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-[11px] font-bold transition-all';
+        platBar.classList.remove('hidden');
+
+        if (activeSteamAccount) {
+          pillSteam.innerHTML = `
+            <button onclick="refreshSteamUser(false)" class="flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-bold truncate transition-all">↻ Steam (${activeSteamAccount.perfect_games_count} al 100%)</button>
+          `;
+        } else {
+          pillSteam.innerHTML = `
+            <button onclick="connectSteam()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-extrabold transition-all">+ Conectar Steam</button>
+          `;
+        }
+
+        if (activeRiotPlayer) {
+          pillLol.innerHTML = `
+            <button onclick="refreshActiveLol()" id="btn-refresh-lol" class="flex-1 py-1.5 px-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/35 text-[11px] font-bold truncate transition-all">↻ LoL</button>
+            <button onclick="openRiotModal()" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition-all" title="Cambiar cuenta LoL">⚙</button>
+          `;
+        } else {
+          pillLol.innerHTML = `
+            <button onclick="openRiotModal()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-amber-400/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all">+ Conectar LoL</button>
+          `;
+        }
       } else {
         label.textContent = 'Modo Explorador';
-        refreshBtn.classList.add('hidden');
-        riotBtn.classList.add('hidden');
+        platBar.classList.add('hidden');
         authBtn.textContent = 'Entrar con Discord';
         authBtn.className = 'px-2.5 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all';
       }
     }
 
-    // 4. VINCULAR / ACTUALIZAR RIOT PARA USUARIO LOGUEADO
+    // 5. VINCULAR / ACTUALIZAR RIOT
     function openRiotModal() {
       if (!activeProfile) return;
       document.getElementById('modal-riot-username').textContent = activeProfile.username;
@@ -734,7 +1147,7 @@
         updateTopBar();
         closeRiotModal();
 
-        await loadFilterOptions(activeRiotPlayer.main_champ, document.getElementById('leaderboard-scope').value);
+        await loadFilterOptions(activeRiotPlayer.main_champ, document.getElementById('leaderboard-steam-game').value, document.getElementById('leaderboard-scope').value);
         await renderLeaderboard();
         if (currentTab === 'perfil') {
           await openPlayerProfile(viewedProfileId || activeProfile.id, false);
@@ -749,35 +1162,35 @@
       }
     }
 
-    async function refreshActiveUser() {
+    async function refreshActiveLol() {
       if (!activeProfile || !activeRiotPlayer) return;
-      const btn = document.getElementById('topbar-btn-refresh');
+      const btn = document.getElementById('btn-refresh-lol');
       try {
-        btn.disabled = true;
-        btn.textContent = '...';
+        if (btn) { btn.disabled = true; btn.textContent = '...'; }
         const riotData = await fetchRiotData(activeRiotPlayer.name, activeRiotPlayer.tag, activeRiotPlayer.region || 'la2');
         await saveRiotDataForProfile(riotData, activeProfile.id, activeProfile.country, activeRiotPlayer.riot_id);
 
         const { data: updatedPlayer } = await db.from('gk_players').select('*').eq('profile_id', activeProfile.id).maybeSingle();
         activeRiotPlayer = updatedPlayer;
 
-        const currentChamp = document.getElementById('leaderboard-champ').value;
-        const currentScope = document.getElementById('leaderboard-scope').value;
-        await loadFilterOptions(currentChamp || activeRiotPlayer.main_champ, currentScope);
+        await loadFilterOptions(
+          document.getElementById('leaderboard-champ').value || activeRiotPlayer.main_champ,
+          document.getElementById('leaderboard-steam-game').value,
+          document.getElementById('leaderboard-scope').value
+        );
         await renderLeaderboard();
         if (currentTab === 'perfil') {
           await openPlayerProfile(viewedProfileId || activeProfile.id, false);
         }
-        showToast('Datos actualizados desde Riot');
+        showToast('Datos de LoL actualizados desde Riot');
       } catch (err) {
         showToast(err.message, true);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Actualizar';
+        if (btn) { btn.disabled = false; btn.textContent = '↻ LoL'; }
       }
     }
 
-    // 5. ADMIN (?admin=1): IMPORTAR PERFILES DE REFERENCIA (EJ. FAKER)
+    // 6. ADMIN (?admin=1): IMPORTAR PERFILES DE REFERENCIA (LOL)
     function openAdminRefModal() {
       document.getElementById('ref-status').textContent = '';
       document.getElementById('modal-ref').classList.remove('hidden');
@@ -810,7 +1223,6 @@
 
         const riotData = await fetchRiotData(riotName, riotTag, riotRegion);
 
-        // Revisar si ya existe ese Riot ID
         const { data: existingPlayer } = await db
           .from('gk_players')
           .select('riot_id, profile_id, gk_profiles(id, is_claimed, is_reference)')
@@ -831,7 +1243,6 @@
             updated_at: new Date().toISOString()
           }).eq('id', targetProfileId);
         } else {
-          // Revisar si ya existe un perfil de referencia con ese username
           const { data: existingProf } = await db
             .from('gk_profiles')
             .select('id, is_claimed')
@@ -866,12 +1277,13 @@
 
         await saveRiotDataForProfile(riotData, targetProfileId, country);
 
-        // Activar el toggle automáticamente para verlo enseguida
         includeReferences = true;
         document.getElementById('toggle-references').checked = true;
 
         closeAdminRefModal();
-        await loadFilterOptions(riotData.top1.name, 'GLOBAL');
+        currentPlatform = 'lol';
+        setRankingPlatform('lol', false);
+        await loadFilterOptions(riotData.top1.name, '', 'GLOBAL');
         await renderLeaderboard();
         showToast(`Referencia cargada: ${username} (${riotData.riotId})`);
       } catch (err) {
@@ -883,33 +1295,35 @@
       }
     }
 
-    // 6. FILTROS DINÁMICOS + SWITCH DE REFERENCIAS
+    // 7. FILTROS DINÁMICOS (STEAM + LOL + PAÍSES)
     async function handleReferenceToggle() {
       includeReferences = document.getElementById('toggle-references').checked;
-      const currentChamp = document.getElementById('leaderboard-champ').value;
-      const currentScope = document.getElementById('leaderboard-scope').value;
-      await loadFilterOptions(currentChamp, currentScope);
+      await loadFilterOptions(
+        document.getElementById('leaderboard-champ').value,
+        document.getElementById('leaderboard-steam-game').value,
+        document.getElementById('leaderboard-scope').value
+      );
       await renderLeaderboard();
     }
 
-    async function loadFilterOptions(preferredChamp = '', preferredScope = 'GLOBAL') {
+    async function loadFilterOptions(preferredChamp = '', preferredSteamAppId = '', preferredScope = 'GLOBAL') {
       const champSelect = document.getElementById('leaderboard-champ');
+      const steamGameSelect = document.getElementById('leaderboard-steam-game');
       const scopeSelect = document.getElementById('leaderboard-scope');
 
-      const [masteriesRes, playersRes] = await Promise.all([
+      const [masteriesRes, playersRes, steamGamesRes, steamAccRes] = await Promise.all([
         db.from('gk_masteries').select('champion_name, gk_players(gk_profiles(is_reference))'),
-        db.from('gk_players').select('gk_profiles(country, is_reference)')
+        db.from('gk_players').select('gk_profiles(country, is_reference)'),
+        db.from('gk_steam_games').select('app_id, name, gk_steam_accounts(is_public, gk_profiles(is_reference))'),
+        db.from('gk_steam_accounts').select('is_public, gk_profiles(country, is_reference)')
       ]);
 
+      // Campeones LoL
       const validMasteries = (masteriesRes.data || []).filter(r => {
         const prof = r.gk_players?.gk_profiles;
-        if (!prof) return false;
-        return includeReferences ? true : !prof.is_reference;
+        return prof && (includeReferences ? true : !prof.is_reference);
       });
-
-      const champs = [...new Set(validMasteries.map(r => r.champion_name).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b));
-
+      const champs = [...new Set(validMasteries.map(r => r.champion_name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
       champSelect.innerHTML = '';
       if (champs.length === 0) {
         champSelect.innerHTML = '<option value="">Sin campeones aún</option>';
@@ -920,20 +1334,55 @@
           opt.textContent = c;
           champSelect.appendChild(opt);
         });
-        if (preferredChamp && champs.includes(preferredChamp)) {
-          champSelect.value = preferredChamp;
+        if (preferredChamp && champs.includes(preferredChamp)) champSelect.value = preferredChamp;
+      }
+
+      // Juegos Steam (contando cuántos jugadores lo tienen para ordenar bonito alfabéticamente)
+      const gameMap = new Map();
+      (steamGamesRes.data || []).forEach(r => {
+        const acc = r.gk_steam_accounts;
+        const prof = acc?.gk_profiles;
+        if (!acc?.is_public || !prof) return;
+        if (!includeReferences && prof.is_reference) return;
+        if (!gameMap.has(String(r.app_id))) {
+          gameMap.set(String(r.app_id), { appId: String(r.app_id), name: r.name, count: 1 });
+        } else {
+          gameMap.get(String(r.app_id)).count++;
+        }
+      });
+
+      const gamesArr = Array.from(gameMap.values()).sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.name.localeCompare(b.name);
+      });
+
+      steamGameSelect.innerHTML = '';
+      if (gamesArr.length === 0) {
+        steamGameSelect.innerHTML = '<option value="">Sin juegos escaneados aún</option>';
+      } else {
+        gamesArr.forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g.appId;
+          opt.textContent = g.count > 1 ? `${g.name} (${g.count})` : g.name;
+          steamGameSelect.appendChild(opt);
+        });
+        if (preferredSteamAppId && gameMap.has(String(preferredSteamAppId))) {
+          steamGameSelect.value = String(preferredSteamAppId);
         }
       }
 
-      const validPlayers = (playersRes.data || []).filter(r => {
+      // Países combinados (LoL + Steam)
+      const countrySet = new Set();
+      (playersRes.data || []).forEach(r => {
         const prof = r.gk_profiles;
-        if (!prof) return false;
-        return includeReferences ? true : !prof.is_reference;
+        if (prof && (includeReferences || !prof.is_reference) && prof.country) countrySet.add(prof.country);
+      });
+      (steamAccRes.data || []).forEach(r => {
+        const prof = r.gk_profiles;
+        if (r.is_public && prof && (includeReferences || !prof.is_reference) && prof.country) countrySet.add(prof.country);
       });
 
-      const countries = [...new Set(validPlayers.map(r => r.gk_profiles.country).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b));
-
+      const countries = [...countrySet].sort((a, b) => a.localeCompare(b));
       scopeSelect.innerHTML = '<option value="GLOBAL">Global</option>';
       countries.forEach(c => {
         const opt = document.createElement('option');
@@ -944,20 +1393,77 @@
       scopeSelect.value = (preferredScope && countries.includes(preferredScope)) ? preferredScope : 'GLOBAL';
     }
 
-    // 7. RANKINGS
-    function setRankingMode(mode, shouldRender = true) {
-      currentRankingMode = mode;
+    // 8. SELECTORES Y RENDERIZADO DE RANKINGS
+    function setRankingPlatform(platform, shouldRender = true) {
+      currentPlatform = platform;
+      const btnS = document.getElementById('plat-btn-steam');
+      const btnL = document.getElementById('plat-btn-lol');
+      const ctrlS = document.getElementById('controls-steam');
+      const ctrlL = document.getElementById('controls-lol');
+
+      if (platform === 'steam') {
+        btnS.className = 'py-2 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all';
+        btnL.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white border border-transparent transition-all';
+        ctrlS.classList.remove('hidden');
+        ctrlL.classList.add('hidden');
+      } else {
+        btnL.className = 'py-2 rounded-lg text-xs font-extrabold bg-amber-400/20 text-amber-300 border border-amber-500/40 transition-all';
+        btnS.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white border border-transparent transition-all';
+        ctrlL.classList.remove('hidden');
+        ctrlS.classList.add('hidden');
+      }
+
+      if (shouldRender) renderLeaderboard();
+    }
+
+    function setSteamMode(mode, shouldRender = true) {
+      currentSteamMode = mode;
+      const btnP = document.getElementById('steam-mode-platinos');
+      const btnJ = document.getElementById('steam-mode-juego');
+      const gameWrap = document.getElementById('steam-game-filter-wrapper');
+
+      if (mode === 'platinos') {
+        btnP.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-sky-300 transition-all';
+        btnJ.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+        gameWrap.classList.add('hidden');
+      } else {
+        btnJ.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-sky-300 transition-all';
+        btnP.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+        gameWrap.classList.remove('hidden');
+      }
+
+      if (shouldRender) renderLeaderboard();
+    }
+
+    function setSteamGameSort(sortBy) {
+      currentSteamGameSort = sortBy;
+      const btnLog = document.getElementById('steam-subsort-logros');
+      const btnHrs = document.getElementById('steam-subsort-horas');
+
+      if (sortBy === 'logros') {
+        btnLog.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300 transition-all';
+        btnHrs.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+      } else {
+        btnHrs.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300 transition-all';
+        btnLog.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+      }
+
+      renderLeaderboard();
+    }
+
+    function setLolMode(mode, shouldRender = true) {
+      currentLolMode = mode;
       const btnM = document.getElementById('rank-mode-maestria');
       const btnN = document.getElementById('rank-mode-nivel');
       const champWrapper = document.getElementById('champ-filter-wrapper');
 
       if (mode === 'maestria') {
-        btnM.className = 'py-2 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
-        btnN.className = 'py-2 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+        btnM.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
+        btnN.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
         champWrapper.classList.remove('hidden');
       } else {
-        btnN.className = 'py-2 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
-        btnM.className = 'py-2 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+        btnN.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
+        btnM.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
         champWrapper.classList.add('hidden');
       }
 
@@ -971,7 +1477,168 @@
 
       container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Cargando...</p>';
 
-      if (currentRankingMode === 'nivel') {
+      // ================= STEAM RANKINGS =================
+      if (currentPlatform === 'steam') {
+        if (currentSteamMode === 'platinos') {
+          const { data: rows, error } = await db
+            .from('gk_steam_accounts')
+            .select('*, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference)')
+            .eq('is_public', true);
+
+          if (error || !rows) {
+            countBadge.textContent = '0 jugadores';
+            container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking de Steam.</p>';
+            return;
+          }
+
+          const filtered = rows
+            .filter(r => {
+              const prof = r.gk_profiles;
+              if (!prof) return false;
+              if (!includeReferences && prof.is_reference) return false;
+              if (scope !== 'GLOBAL' && prof.country !== scope) return false;
+              return true;
+            })
+            .sort((a, b) => {
+              if (b.perfect_games_count !== a.perfect_games_count) return b.perfect_games_count - a.perfect_games_count;
+              if (b.total_achievements !== a.total_achievements) return b.total_achievements - a.total_achievements;
+              return (b.total_playtime_minutes || 0) - (a.total_playtime_minutes || 0);
+            });
+
+          if (filtered.length === 0) {
+            countBadge.textContent = '0 jugadores';
+            container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay cuentas públicas de Steam en este filtro.</p>';
+            return;
+          }
+
+          countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
+          container.innerHTML = filtered.map((s, i) => {
+            const prof = s.gk_profiles;
+            const isMe = activeProfile && activeProfile.id === prof.id;
+            const avatar = prof.avatar_url || s.avatar_url || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+            const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
+            return `
+              <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-sky-400/60' : 'border-slate-800'} flex items-center justify-between transition-all">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
+                  <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-sky-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${esc(prof.country)} • ${formatHours(s.total_playtime_minutes)}</div>
+                  </div>
+                </div>
+                <div class="text-right shrink-0 pl-2">
+                  <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${s.perfect_games_count} <span class="text-xs font-bold text-amber-300">al 100%</span></div>
+                  <div class="text-[9px] font-bold uppercase text-slate-400">${(s.total_achievements || 0).toLocaleString('es-CL')} logros</div>
+                </div>
+              </button>`;
+          }).join('');
+          return;
+        }
+
+        // STEAM POR JUEGO (% LOGROS vs HORAS)
+        const selectedAppId = document.getElementById('leaderboard-steam-game').value;
+        if (!selectedAppId) {
+          countBadge.textContent = '0 jugadores';
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Conecta tu cuenta de Steam para ver rankings por juego.</p>';
+          return;
+        }
+
+        const { data: rows, error } = await db
+          .from('gk_steam_games')
+          .select('*, gk_steam_accounts(is_public, avatar_url, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference))')
+          .eq('app_id', parseInt(selectedAppId, 10));
+
+        if (error || !rows) {
+          countBadge.textContent = '0 jugadores';
+          container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking del juego.</p>';
+          return;
+        }
+
+        const filtered = rows.filter(r => {
+          const acc = r.gk_steam_accounts;
+          const prof = acc?.gk_profiles;
+          if (!acc?.is_public || !prof) return false;
+          if (!includeReferences && prof.is_reference) return false;
+          if (scope !== 'GLOBAL' && prof.country !== scope) return false;
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (currentSteamGameSort === 'horas') {
+            if (b.playtime_minutes !== a.playtime_minutes) return b.playtime_minutes - a.playtime_minutes;
+            return Number(b.completion_pct) - Number(a.completion_pct);
+          }
+          // Orden por % de Logros (desempate en 100%: quien completó primero)
+          const aHas = a.has_achievements && a.achievements_total > 0 ? 1 : 0;
+          const bHas = b.has_achievements && b.achievements_total > 0 ? 1 : 0;
+          if (bHas !== aHas) return bHas - aHas;
+
+          const diffPct = Number(b.completion_pct) - Number(a.completion_pct);
+          if (diffPct !== 0) return diffPct;
+
+          if (a.is_perfect && b.is_perfect) {
+            const ta = a.completed_at ? new Date(a.completed_at).getTime() : Number.MAX_SAFE_INTEGER;
+            const tb = b.completed_at ? new Date(b.completed_at).getTime() : Number.MAX_SAFE_INTEGER;
+            if (ta !== tb) return ta - tb;
+          }
+          if (b.achievements_unlocked !== a.achievements_unlocked) return b.achievements_unlocked - a.achievements_unlocked;
+          return b.playtime_minutes - a.playtime_minutes;
+        });
+
+        if (filtered.length === 0) {
+          countBadge.textContent = '0 jugadores';
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Ningún jugador en este filtro tiene este juego en su Top 50.</p>';
+          return;
+        }
+
+        countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
+        container.innerHTML = filtered.map((g, i) => {
+          const acc = g.gk_steam_accounts;
+          const prof = acc.gk_profiles;
+          const isMe = activeProfile && activeProfile.id === prof.id;
+          const avatar = prof.avatar_url || acc.avatar_url || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+          const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
+
+          const hasAch = g.has_achievements && g.achievements_total > 0;
+          const pctLabel = hasAch ? `${Math.round(Number(g.completion_pct))}%` : 'S/L';
+          const achSub = hasAch
+            ? `${g.achievements_unlocked}/${g.achievements_total} logros${g.is_perfect && g.completed_at ? ' • ' + formatShortDate(g.completed_at) : ''}`
+            : 'Sin logros en Steam';
+
+          const rightTop = currentSteamGameSort === 'horas'
+            ? `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${formatHours(g.playtime_minutes)}</div>`
+            : `<div class="text-lg font-black ${g.is_perfect ? 'text-amber-400' : 'text-sky-300'}">${pctLabel}</div>`;
+
+          const rightBottom = currentSteamGameSort === 'horas'
+            ? `<div class="text-[9px] font-bold uppercase ${g.is_perfect ? 'text-amber-300' : 'text-slate-400'}">${hasAch ? pctLabel + ' logros' : 'Sin logros'}</div>`
+            : `<div class="text-[9px] font-bold uppercase text-slate-400">${hasAch ? g.achievements_unlocked + '/' + g.achievements_total + ' logros' : 'Sin logros'}</div>`;
+
+          const leftSub = currentSteamGameSort === 'horas'
+            ? `${esc(prof.country)}${g.is_perfect && g.completed_at ? ' • 100% el ' + formatShortDate(g.completed_at) : ''}`
+            : `${esc(prof.country)} • ${formatHours(g.playtime_minutes)}${g.is_perfect && g.completed_at ? ' • ' + formatShortDate(g.completed_at) : ''}`;
+
+          return `
+            <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-sky-400/60' : 'border-slate-800'} flex items-center justify-between transition-all">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
+                <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
+                <div class="min-w-0">
+                  <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-sky-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${leftSub}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0 pl-2">
+                ${rightTop}
+                ${rightBottom}
+              </div>
+            </button>`;
+        }).join('');
+        return;
+      }
+
+      // ================= LOL RANKINGS =================
+      if (currentLolMode === 'nivel') {
         const { data: rows, error } = await db
           .from('gk_players')
           .select('*, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference)')
@@ -1022,7 +1689,7 @@
         return;
       }
 
-      // MODO MAESTRÍA POR CAMPEÓN
+      // LOL MAESTRÍA POR CAMPEÓN
       const selectedChamp = document.getElementById('leaderboard-champ').value;
       if (!selectedChamp) {
         countBadge.textContent = '0 jugadores';
@@ -1082,9 +1749,76 @@
       }).join('');
     }
 
-    // 8. PERFIL UNIFICADO (POR PROFILE_ID)
+    async function jumpToSteamGameRanking(appId) {
+      await loadFilterOptions(
+        document.getElementById('leaderboard-champ').value,
+        String(appId),
+        document.getElementById('leaderboard-scope').value
+      );
+      currentPlatform = 'steam';
+      currentSteamMode = 'juego';
+      setRankingPlatform('steam', false);
+      setSteamMode('juego', false);
+      document.getElementById('leaderboard-steam-game').value = String(appId);
+      switchTab('ranking', false);
+      await renderLeaderboard();
+    }
+
+    // 9. PERFIL UNIFICADO (STEAM + LOL)
+    function renderProfileSteamGamesList() {
+      const listEl = document.getElementById('profile-steam-games-list');
+      const toggleBtn = document.getElementById('profile-steam-toggle-all');
+      const games = profileSteamGamesCache;
+
+      if (!games || games.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-2">Sin juegos escaneados todavía.</p>';
+        toggleBtn.classList.add('hidden');
+        return;
+      }
+
+      const limit = showAllSteamGames ? games.length : 5;
+      const visible = games.slice(0, limit);
+
+      listEl.innerHTML = visible.map(g => {
+        const hasAch = g.has_achievements && g.achievements_total > 0;
+        const pct = Math.round(Number(g.completion_pct || 0));
+        return `
+          <button onclick="jumpToSteamGameRanking(${g.app_id})" class="w-full text-left relative rounded-xl overflow-hidden border ${g.is_perfect ? 'border-amber-400/50' : 'border-slate-800'} bg-slate-900 hover:border-sky-400/60 transition-all group">
+            <img src="${steamHeaderUrl(g.app_id)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity" />
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-950/60"></div>
+            <div class="relative z-10 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-white truncate">${esc(g.name)}</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">
+                  ${formatHours(g.playtime_minutes)}${hasAch ? ` • ${g.achievements_unlocked}/${g.achievements_total} logros` : ''}${g.is_perfect && g.completed_at ? ` • ${formatShortDate(g.completed_at)}` : ''}
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${g.is_perfect
+                  ? '<span class="inline-block px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">100%</span>'
+                  : `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-800 text-sky-300 text-[10px] font-bold">${hasAch ? pct + '%' : 'S/L'}</span>`
+                }
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+
+      if (games.length > 5) {
+        toggleBtn.classList.remove('hidden');
+        toggleBtn.textContent = showAllSteamGames ? 'Mostrar menos' : `Ver los ${games.length} juegos`;
+      } else {
+        toggleBtn.classList.add('hidden');
+      }
+    }
+
+    function toggleShowAllSteamGames() {
+      showAllSteamGames = !showAllSteamGames;
+      renderProfileSteamGamesList();
+    }
+
     async function openPlayerProfile(profileId, shouldSwitchTab = true) {
       viewedProfileId = profileId;
+      showAllSteamGames = false;
       if (shouldSwitchTab) switchTab('perfil', false);
 
       const emptyBox = document.getElementById('perfil-empty');
@@ -1102,44 +1836,124 @@
         return;
       }
 
-      const { data: player } = await db
-        .from('gk_players')
-        .select('*')
-        .eq('profile_id', profile.id)
-        .maybeSingle();
+      const [lolRes, steamRes] = await Promise.all([
+        db.from('gk_players').select('*').eq('profile_id', profile.id).maybeSingle(),
+        db.from('gk_steam_accounts').select('*').eq('profile_id', profile.id).maybeSingle()
+      ]);
+
+      const player = lolRes.data || null;
+      const steamAcc = steamRes.data || null;
+      const isOwnProfile = activeProfile && activeProfile.id === profile.id;
 
       emptyBox.classList.add('hidden');
       contentBox.classList.remove('hidden');
 
-      const avatar = profile.avatar_url || player?.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+      const avatar = profile.avatar_url || steamAcc?.avatar_url || player?.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
       document.getElementById('profile-avatar').src = avatar;
       document.getElementById('profile-name').textContent = profile.username;
 
       const refBadge = document.getElementById('profile-ref-badge');
-      if (profile.is_reference) {
-        refBadge.classList.remove('hidden');
-      } else {
-        refBadge.classList.add('hidden');
-      }
+      refBadge.classList.toggle('hidden', !profile.is_reference);
 
       const bioParts = [profile.country];
+      if (steamAcc) bioParts.push(`Steam: ${steamAcc.persona_name}`);
       if (player) bioParts.push(`LoL: ${player.name}#${player.tag}`);
       document.getElementById('profile-bio').textContent = bioParts.join(' • ');
 
+      // --- BLOQUE STEAM ---
+      const steamEmpty = document.getElementById('profile-steam-empty');
+      const steamPriv = document.getElementById('profile-steam-private');
+      const steamContent = document.getElementById('profile-steam-content');
+      const steamRankBadge = document.getElementById('steam-kpi-perfect-rank');
+      const btnLinkSteam = document.getElementById('profile-btn-link-steam');
+      const btnResyncSteam = document.getElementById('profile-btn-resync-steam');
+
+      let fallbackBannerUrl = '';
+
+      if (!steamAcc) {
+        steamEmpty.classList.remove('hidden');
+        steamPriv.classList.add('hidden');
+        steamContent.classList.add('hidden');
+        steamRankBadge.classList.add('hidden');
+        btnLinkSteam.classList.toggle('hidden', !isOwnProfile);
+      } else if (!steamAcc.is_public) {
+        steamEmpty.classList.add('hidden');
+        steamPriv.classList.remove('hidden');
+        steamContent.classList.add('hidden');
+        steamRankBadge.classList.add('hidden');
+        btnResyncSteam.classList.toggle('hidden', !isOwnProfile);
+      } else {
+        steamEmpty.classList.add('hidden');
+        steamPriv.classList.add('hidden');
+        steamContent.classList.remove('hidden');
+
+        document.getElementById('steam-kpi-perfect').textContent = steamAcc.perfect_games_count || 0;
+        document.getElementById('steam-kpi-achievements').textContent = (steamAcc.total_achievements || 0).toLocaleString('es-CL');
+        document.getElementById('steam-kpi-hours').textContent = formatHours(steamAcc.total_playtime_minutes);
+
+        const { data: mySteamGames } = await db
+          .from('gk_steam_games')
+          .select('*')
+          .eq('steam_id', steamAcc.steam_id)
+          .order('playtime_minutes', { ascending: false });
+
+        const allGames = mySteamGames || [];
+        const perfectGames = allGames
+          .filter(g => g.is_perfect)
+          .sort((a, b) => b.playtime_minutes - a.playtime_minutes);
+
+        if (perfectGames.length > 0) {
+          document.getElementById('profile-steam-games-title').textContent = `Juegos completados al 100% (${perfectGames.length})`;
+          profileSteamGamesCache = perfectGames;
+          fallbackBannerUrl = steamHeaderUrl(perfectGames[0].app_id);
+        } else {
+          document.getElementById('profile-steam-games-title').textContent = 'Más jugados en Steam';
+          profileSteamGamesCache = allGames.slice(0, 5);
+          if (allGames[0]) fallbackBannerUrl = steamHeaderUrl(allGames[0].app_id);
+        }
+        renderProfileSteamGamesList();
+
+        // Ranking # Global / # País en Juegos al 100%
+        const { data: steamBoard } = await db
+          .from('gk_steam_accounts')
+          .select('steam_id, perfect_games_count, total_achievements, total_playtime_minutes, gk_profiles(country, is_reference)')
+          .eq('is_public', true);
+
+        if (steamBoard && steamBoard.length > 0) {
+          const allowRef = includeReferences || profile.is_reference;
+          const validBoard = steamBoard
+            .filter(r => r.gk_profiles && (allowRef ? true : !r.gk_profiles.is_reference))
+            .sort((a, b) => {
+              if (b.perfect_games_count !== a.perfect_games_count) return b.perfect_games_count - a.perfect_games_count;
+              if (b.total_achievements !== a.total_achievements) return b.total_achievements - a.total_achievements;
+              return (b.total_playtime_minutes || 0) - (a.total_playtime_minutes || 0);
+            });
+
+          const gIdx = validBoard.findIndex(r => r.steam_id === steamAcc.steam_id);
+          let badgeTxt = gIdx >= 0 ? `#${gIdx + 1} Global` : '#-- Global';
+          if (profile.country) {
+            const cBoard = validBoard.filter(r => r.gk_profiles.country === profile.country);
+            const cIdx = cBoard.findIndex(r => r.steam_id === steamAcc.steam_id);
+            if (cIdx >= 0) badgeTxt += ` · #${cIdx + 1} ${profile.country}`;
+          }
+          steamRankBadge.textContent = badgeTxt;
+          steamRankBadge.classList.remove('hidden');
+        } else {
+          steamRankBadge.classList.add('hidden');
+        }
+      }
+
+      // --- BLOQUE LOL ---
       const banner = document.getElementById('profile-banner');
       const lolEmpty = document.getElementById('profile-lol-empty');
       const lolCard = document.getElementById('profile-lol-card');
       const btnLinkLol = document.getElementById('profile-btn-link-lol');
 
       if (!player) {
-        banner.style.backgroundImage = '';
+        banner.style.backgroundImage = fallbackBannerUrl ? `url('${fallbackBannerUrl}')` : '';
         lolCard.classList.add('hidden');
         lolEmpty.classList.remove('hidden');
-        if (activeProfile && activeProfile.id === profile.id) {
-          btnLinkLol.classList.remove('hidden');
-        } else {
-          btnLinkLol.classList.add('hidden');
-        }
+        btnLinkLol.classList.toggle('hidden', !isOwnProfile);
         return;
       }
 
@@ -1149,11 +1963,11 @@
       const heroImg = document.getElementById('hero-bg-img');
       if (player.main_champ_id) {
         const splashUrl = `https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${player.main_champ_id}_0.jpg`;
-        banner.style.backgroundImage = `url('${splashUrl}')`;
+        banner.style.backgroundImage = `url('${fallbackBannerUrl || splashUrl}')`;
         heroImg.src = splashUrl;
         heroImg.classList.remove('hidden');
       } else {
-        banner.style.backgroundImage = '';
+        banner.style.backgroundImage = fallbackBannerUrl ? `url('${fallbackBannerUrl}')` : '';
         heroImg.classList.add('hidden');
       }
 
@@ -1161,7 +1975,6 @@
       document.getElementById('hero-lvl-badge').textContent = `Maestría ${player.main_champ_level || '--'}`;
       document.getElementById('hero-metric-val').textContent = (player.pts || 0).toLocaleString('es-CL');
 
-      // Calcular puestos reales (# Global y # País)
       let rankBadgeText = '#-- Global';
       if (player.main_champ) {
         const { data: champBoard } = await db
@@ -1174,8 +1987,7 @@
           const allowRef = includeReferences || profile.is_reference;
           const validBoard = champBoard.filter(r => {
             const prof = r.gk_players?.gk_profiles;
-            if (!prof) return false;
-            return allowRef ? true : !prof.is_reference;
+            return prof && (allowRef ? true : !prof.is_reference);
           });
 
           const globalIdx = validBoard.findIndex(r => r.riot_id === player.riot_id);
@@ -1185,16 +1997,14 @@
           if (profile.country) {
             const countryBoard = validBoard.filter(r => r.gk_players.gk_profiles.country === profile.country);
             const countryIdx = countryBoard.findIndex(r => r.riot_id === player.riot_id);
-            if (countryIdx >= 0) {
-              rankBadgeText += ` · #${countryIdx + 1} ${profile.country}`;
-            }
+            if (countryIdx >= 0) rankBadgeText += ` · #${countryIdx + 1} ${profile.country}`;
           }
         }
       }
       document.getElementById('hero-rank-badge').textContent = rankBadgeText;
     }
 
-    // 9. NAVEGACIÓN ENTRE PESTAÑAS
+    // 10. NAVEGACIÓN ENTRE PESTAÑAS
     async function switchTab(tab, autoLoadOwnProfile = true) {
       currentTab = tab;
       ['ranking', 'perfil'].forEach(t => {
@@ -1215,7 +2025,7 @@
       }
     }
 
-    // 10. INICIO DE LA APP
+    // 11. INICIO DE LA APP
     window.addEventListener('DOMContentLoaded', async () => {
       populateCountrySelect('setup-country');
       populateCountrySelect('ref-country');
@@ -1234,6 +2044,7 @@
           currentAuthUser = null;
           activeProfile = null;
           activeRiotPlayer = null;
+          activeSteamAccount = null;
           viewedProfileId = null;
           showScreen('screen-auth');
         }
