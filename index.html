@@ -639,7 +639,8 @@
         const cacheMap = {};
         (cachedGames || []).forEach(g => { cacheMap[g.app_id] = g; });
 
-        const toScan = forceFullScan
+        const mustForceScan = forceFullScan || (activeSteamAccount && !activeSteamAccount.is_public);
+        const toScan = mustForceScan
           ? top50
           : top50.filter(g => {
               const prev = cacheMap[g.appId];
@@ -648,7 +649,9 @@
 
         let scannedCount = 0;
         let perfectFoundNow = 0;
-        let becamePrivate = false;
+        let privateErrorsCount = 0;
+        let publicSuccessCount = 0;
+        const privateFallbackRows = [];
         const BATCH_SIZE = 8;
 
         if (toScan.length > 0) {
@@ -672,17 +675,35 @@
             const resultsByApp = {};
             (achData.results || []).forEach(r => { resultsByApp[r.appId] = r; });
 
-            if ((achData.results || []).some(r => r.privateError)) {
-              becamePrivate = true;
-              break;
-            }
-
             const batchTime = new Date().toISOString();
             const rowsToUpsert = [];
 
             batch.forEach(g => {
               const r = resultsByApp[g.appId];
               if (!r || r.failed) return;
+
+              if (r.privateError) {
+                privateErrorsCount++;
+                privateFallbackRows.push({
+                  steam_id: overview.steamId,
+                  app_id: g.appId,
+                  name: g.name,
+                  playtime_minutes: g.playtimeMinutes,
+                  scanned_playtime_minutes: g.playtimeMinutes,
+                  has_achievements: false,
+                  achievements_unlocked: 0,
+                  achievements_total: 0,
+                  completion_pct: 0,
+                  is_perfect: false,
+                  completed_at: null,
+                  max_same_minute_unlocks: 0,
+                  achievements_checked_at: batchTime,
+                  updated_at: batchTime
+                });
+                return;
+              }
+
+              publicSuccessCount++;
               if (r.isPerfect) perfectFoundNow++;
               rowsToUpsert.push({
                 steam_id: overview.steamId,
@@ -720,6 +741,9 @@
           }
         }
 
+        const hasPriorSyncedGames = (cachedGames || []).some(g => g.achievements_checked_at);
+        const becamePrivate = !hasPriorSyncedGames && toScan.length > 0 && publicSuccessCount === 0 && privateErrorsCount === toScan.length;
+
         if (becamePrivate) {
           await db.from('gk_steam_accounts').update({ is_public: false, updated_at: new Date().toISOString() }).eq('steam_id', overview.steamId);
           const { data: refreshedAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
@@ -729,6 +753,13 @@
           await openPlayerProfile(activeProfile.id, true);
           showToast('Tus logros en Steam están en privado. Haz públicos tus Detalles de juegos.', true);
           return;
+        }
+
+        if (privateFallbackRows.length > 0) {
+          const { error: fbErr } = await db
+            .from('gk_steam_games')
+            .upsert(privateFallbackRows, { onConflict: 'steam_id,app_id' });
+          if (fbErr) throw new Error('Error guardando juegos sin logros en Supabase: ' + fbErr.message);
         }
 
         // 4. Recalcular totales reales desde gk_steam_games
@@ -1337,7 +1368,7 @@
         if (preferredChamp && champs.includes(preferredChamp)) champSelect.value = preferredChamp;
       }
 
-      // Juegos Steam (contando cuántos jugadores lo tienen para ordenar bonito alfabéticamente)
+      // Juegos Steam
       const gameMap = new Map();
       (steamGamesRes.data || []).forEach(r => {
         const acc = r.gk_steam_accounts;
@@ -1602,9 +1633,6 @@
 
           const hasAch = g.has_achievements && g.achievements_total > 0;
           const pctLabel = hasAch ? `${Math.round(Number(g.completion_pct))}%` : 'S/L';
-          const achSub = hasAch
-            ? `${g.achievements_unlocked}/${g.achievements_total} logros${g.is_perfect && g.completed_at ? ' • ' + formatShortDate(g.completed_at) : ''}`
-            : 'Sin logros en Steam';
 
           const rightTop = currentSteamGameSort === 'horas'
             ? `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${formatHours(g.playtime_minutes)}</div>`
