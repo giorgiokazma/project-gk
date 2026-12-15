@@ -8,91 +8,136 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #060913; color: #f8fafc; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #060913;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 0%, rgba(245, 158, 11, 0.08), transparent 36%);
+    }
     .hextech-border { border: 1px solid rgba(212, 175, 55, 0.45); }
     .steam-border { border: 1px solid rgba(56, 189, 248, 0.35); }
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 0.9rem;
+      padding-right: 2.25rem !important;
+    }
   </style>
 </head>
-<body class="min-h-screen py-6 px-4 flex flex-col items-center">
+<body class="min-h-screen py-4 md:py-6 px-3 md:px-6 flex flex-col items-center">
 
   <!-- PANTALLA DE CARGA INICIAL -->
-  <div id="screen-loading" class="mt-20 text-xs font-bold text-slate-400">Cargando Project GK...</div>
+  <div id="screen-loading" class="mt-24 flex flex-col items-center gap-3">
+    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-sm flex items-center justify-center shadow-lg">GK</div>
+    <div class="text-xs font-bold text-slate-400">Cargando Project GK...</div>
+  </div>
 
   <!-- PANTALLA 0A: BIENVENIDA / LOGIN -->
-  <div id="screen-auth" class="hidden w-full max-w-md mt-8 rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
+  <div id="screen-auth" class="hidden w-full max-w-lg mt-6 md:mt-12 rounded-[2rem] border border-amber-500/30 bg-[#0b101e]/95 p-6 md:p-8 shadow-2xl">
     <div class="text-center mb-6">
-      <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 text-amber-400 border border-amber-500/30 mb-3">Project GK • Beta</span>
-      <h1 class="text-2xl font-black text-white tracking-tight">Tu identidad gamer, verificada</h1>
-      <p class="text-xs text-slate-400 mt-1.5">Crea tu perfil unificado, conecta Steam y League of Legends, y compite con datos oficiales.</p>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-500/30 text-amber-400 text-[10px] font-extrabold uppercase tracking-widest mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        Project GK • Beta Abierta
+      </div>
+      <h1 class="text-2xl md:text-3xl font-black text-white tracking-tight leading-tight">
+        Tu vitrina gamer,<br class="hidden sm:inline" /> verificada con datos oficiales
+      </h1>
+      <p class="text-xs md:text-sm text-slate-400 mt-2.5 max-w-md mx-auto leading-relaxed">
+        Conecta Steam y Riot Games en un solo perfil. Compite por juegos al 100%, maestrías y horas reales contra el mundo, tu país y tus amigos.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
+      <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/90">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 mb-1">100% Verificado</div>
+        <p class="text-[11px] text-slate-400 leading-snug">Logros, fechas y horas directo desde las APIs oficiales.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/90">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 mb-1">Multi-Plataforma</div>
+        <p class="text-[11px] text-slate-400 leading-snug">Steam y Riot Games unificados bajo una sola identidad.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800/90">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1">Red de Amigos</div>
+        <p class="text-[11px] text-slate-400 leading-snug">Sigue jugadores y filtra rankings exclusivos con tus amigos.</p>
+      </div>
     </div>
 
     <div class="space-y-3">
-      <button onclick="loginWithDiscord()" id="btn-discord-login" class="w-full py-3 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-extrabold text-xs tracking-wide transition-all flex items-center justify-center gap-2 shadow-lg">
+      <button onclick="loginWithDiscord()" id="btn-discord-login" class="w-full py-3.5 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-extrabold text-xs md:text-sm tracking-wide transition-all flex items-center justify-center gap-2.5 shadow-lg shadow-[#5865F2]/20">
+        <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 127.14 96.36" aria-hidden="true">
+          <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
+        </svg>
         <span>Continuar con Discord</span>
       </button>
 
       <p id="auth-status" class="text-[11px] text-center text-rose-400 min-h-[16px]"></p>
     </div>
 
-    <div class="mt-4 pt-4 border-t border-slate-800/80 flex flex-col items-center gap-2">
+    <div class="mt-3 pt-4 border-t border-slate-800/80 text-center">
       <button onclick="enterGuestMode()" class="text-xs font-semibold text-slate-400 hover:text-amber-400 transition-colors">
         Explorar rankings sin iniciar sesión →
       </button>
     </div>
   </div>
 
-  <!-- PANTALLA 0B: CREAR PERFIL PROJECT GK (PRIMER INGRESO CON DISCORD) -->
-  <div id="screen-setup" class="hidden w-full max-w-md mt-6 rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
-    <div class="text-center mb-5">
+  <!-- PANTALLA 0B: CREAR PERFIL PROJECT GK -->
+  <div id="screen-setup" class="hidden w-full max-w-lg mt-6 rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 md:p-8 shadow-2xl">
+    <div class="text-center mb-6">
       <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-teal-400/15 text-teal-300 border border-teal-500/30 mb-2">Paso final</span>
-      <h1 class="text-xl font-black text-white tracking-tight">Configura tu perfil Project GK</h1>
-      <p class="text-xs text-slate-400 mt-1">Esta será tu identidad para Steam, LoL y los próximos juegos que conectes.</p>
+      <h1 class="text-xl md:text-2xl font-black text-white tracking-tight">Configura tu perfil Project GK</h1>
+      <p class="text-xs text-slate-400 mt-1">Tu identidad única para Steam, Riot Games y las próximas plataformas.</p>
     </div>
 
-    <div class="space-y-3">
-      <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nombre de usuario (Project GK) *</label>
-        <input id="setup-username" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
-      </div>
-
-      <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">País *</label>
-        <select id="setup-country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400"></select>
-      </div>
-
-      <div class="pt-3 mt-2 border-t border-slate-800/80">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Conectar League of Legends</span>
-          <span class="text-[10px] text-slate-500">Opcional ahora</span>
-        </div>
-
-        <div class="flex gap-2 mb-2.5">
-          <div class="flex-1">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Riot ID</label>
-            <input id="setup-riot-name" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
-          </div>
-          <div class="w-24">
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tag</label>
-            <input id="setup-riot-tag" type="text" placeholder="GK26" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 uppercase focus:outline-none focus:border-amber-400" />
-          </div>
-        </div>
-
+    <div class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Servidor</label>
-          <select id="setup-riot-region" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
-            <option value="la2" selected>LAS</option>
-            <option value="la1">LAN</option>
-            <option value="na1">NA</option>
-            <option value="br1">BR</option>
-            <option value="euw1">EUW</option>
-            <option value="eun1">EUNE</option>
-            <option value="kr">KR</option>
-            <option value="jp1">JP</option>
-          </select>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Nombre de usuario *</label>
+          <input id="setup-username" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">País *</label>
+          <select id="setup-country" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-amber-400"></select>
         </div>
       </div>
 
-      <button onclick="handleSetupSubmit()" id="setup-btn-submit" class="w-full py-3 mt-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs tracking-wide transition-all">
+      <div class="pt-4 border-t border-slate-800/80">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Riot Games • League of Legends</span>
+          <span class="text-[10px] text-slate-500">Opcional ahora (Steam se conecta adentro)</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2 flex gap-2">
+            <div class="flex-1">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Riot ID</label>
+              <input id="setup-riot-name" type="text" placeholder="Ej: GiorgioKazma" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+            </div>
+            <div class="w-24">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tag</label>
+              <input id="setup-riot-tag" type="text" placeholder="GK26" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-amber-400 uppercase focus:outline-none focus:border-amber-400" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Servidor</label>
+            <select id="setup-riot-region" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+              <option value="la2" selected>LAS</option>
+              <option value="la1">LAN</option>
+              <option value="na1">NA</option>
+              <option value="br1">BR</option>
+              <option value="euw1">EUW</option>
+              <option value="eun1">EUNE</option>
+              <option value="kr">KR</option>
+              <option value="jp1">JP</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="handleSetupSubmit()" id="setup-btn-submit" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs md:text-sm tracking-wide transition-all">
         Crear perfil y entrar
       </button>
 
@@ -122,7 +167,7 @@
   <!-- MODAL: VINCULAR / CAMBIAR CUENTA DE RIOT -->
   <div id="modal-riot" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-[2rem] border border-amber-500/30 bg-[#0b101e] p-6 shadow-2xl">
-      <h2 class="text-lg font-black text-white mb-1">Cuenta de League of Legends</h2>
+      <h2 class="text-lg font-black text-white mb-1">Riot Games • League of Legends</h2>
       <p class="text-xs text-slate-400 mb-4">Vincula tu Riot ID a tu perfil <span id="modal-riot-username" class="text-amber-400 font-bold"></span>.</p>
 
       <div class="space-y-3">
@@ -221,222 +266,311 @@
     </div>
   </div>
 
-  <!-- APLICACIÓN PRINCIPAL -->
-  <div id="app-main" class="hidden w-full max-w-md flex flex-col items-center">
-
-    <!-- BARRA SUPERIOR COMPACTA -->
-    <div class="w-full mb-3 bg-slate-900/95 px-4 py-3 rounded-2xl border border-slate-800 shadow-lg space-y-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Project GK</div>
-          <div id="topbar-user-label" class="text-xs font-extrabold text-white truncate">Modo Explorador</div>
+  <!-- MODAL SOCIAL: AMIGOS / SEGUIDORES / SIGUIENDO -->
+  <div id="modal-social" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeSocialModal()">
+    <div class="w-full max-w-md rounded-[2rem] border border-slate-700 bg-[#0b101e] p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 id="social-modal-title" class="text-base font-black text-white">Red social</h2>
+          <p id="social-modal-sub" class="text-[11px] text-slate-400"></p>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openAdminRefModal()" id="topbar-btn-admin-ref" class="hidden px-2 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-[11px] font-bold transition-all">+ Ref</button>
-          <button onclick="handleTopbarAuthClick()" id="topbar-btn-auth" class="px-2.5 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all">Entrar</button>
-        </div>
+        <button onclick="closeSocialModal()" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-sm font-bold flex items-center justify-center">✕</button>
       </div>
-
-      <!-- ACCIONES POR PLATAFORMA (SOLO LOGUEADO) -->
-      <div id="topbar-platforms" class="hidden pt-2 border-t border-slate-800/80 grid grid-cols-2 gap-2">
-        <div id="pill-steam" class="flex items-center gap-1"></div>
-        <div id="pill-lol" class="flex items-center gap-1"></div>
-      </div>
+      <div id="social-modal-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
     </div>
-    <p id="global-toast" class="hidden w-full text-center text-[11px] font-semibold mb-3"></p>
+  </div>
 
-    <!-- NAVEGACIÓN PRINCIPAL (2 PESTAÑAS) -->
-    <div class="w-full mb-4 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800 flex gap-1 shadow-lg">
-      <button onclick="switchTab('ranking')" id="tab-ranking" class="flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition-all">1. Rankings</button>
-      <button onclick="switchTab('perfil')" id="tab-perfil" class="flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition-all">2. Perfil</button>
-    </div>
+  <!-- APLICACIÓN PRINCIPAL RESPONSIVA -->
+  <div id="app-main" class="hidden w-full max-w-4xl flex flex-col">
 
-    <!-- PANTALLA 1: RANKINGS -->
-    <div id="screen-ranking" class="w-full rounded-[2rem] overflow-hidden border border-slate-800 shadow-2xl bg-[#0b101e] p-5">
-      <div class="flex justify-between items-center mb-3.5">
-        <h1 class="text-xl font-black text-white">Rankings</h1>
-        <span id="ranking-count-badge" class="text-[10px] font-bold text-slate-400 bg-slate-900 px-2.5 py-1 rounded-full border border-slate-800">0 jugadores</span>
-      </div>
-
-      <!-- SELECTOR DE PLATAFORMA: STEAM | LOL -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950 rounded-xl border border-slate-800 mb-3">
-        <button onclick="setRankingPlatform('steam')" id="plat-btn-steam" class="py-2 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all">Steam</button>
-        <button onclick="setRankingPlatform('lol')" id="plat-btn-lol" class="py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white border border-transparent transition-all">League of Legends</button>
-      </div>
-
-      <!-- CONTROLES STEAM -->
-      <div id="controls-steam" class="space-y-2.5 mb-3">
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800/80">
-          <button onclick="setSteamMode('platinos')" id="steam-mode-platinos" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-sky-300 transition-all">Juegos al 100%</button>
-          <button onclick="setSteamMode('juego')" id="steam-mode-juego" class="py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Por Juego</button>
+    <!-- BARRA SUPERIOR UNIFICADA EN UNA LÍNEA -->
+    <header class="w-full mb-4 bg-slate-900/90 backdrop-blur border border-slate-800 rounded-2xl px-3.5 md:px-5 py-2.5 shadow-xl flex flex-wrap items-center justify-between gap-2.5">
+      <!-- MARCA -->
+      <button onclick="switchTab('ranking')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-xs flex items-center justify-center shadow group-hover:scale-105 transition-transform">GK</div>
+        <div class="leading-tight">
+          <div class="text-xs md:text-sm font-black text-white tracking-tight">Project GK</div>
+          <div id="topbar-user-label" class="text-[10px] font-semibold text-slate-400 truncate max-w-[140px] sm:max-w-[200px]">Modo Explorador</div>
         </div>
+      </button>
 
-        <div id="steam-game-filter-wrapper" class="hidden space-y-2">
+      <!-- NAVEGACIÓN PRINCIPAL -->
+      <nav class="order-3 sm:order-2 w-full sm:w-auto flex bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+        <button onclick="switchTab('ranking')" id="tab-ranking" class="flex-1 sm:flex-initial px-4 py-1.5 text-xs font-extrabold rounded-lg bg-amber-400 text-slate-950 transition-all">Rankings</button>
+        <button onclick="openMyProfile()" id="tab-perfil" class="flex-1 sm:flex-initial px-4 py-1.5 text-xs font-extrabold rounded-lg text-slate-400 hover:text-white transition-all">Mi Perfil</button>
+      </nav>
+
+      <!-- ACCIONES DE SESIÓN -->
+      <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
+        <button onclick="openAdminRefModal()" id="topbar-btn-admin-ref" class="hidden px-2.5 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-[11px] font-bold transition-all">+ Ref</button>
+        <button onclick="handleTopbarAuthClick()" id="topbar-btn-auth" class="px-3 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all flex items-center gap-1.5">
+          <span>Entrar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TOAST GLOBAL -->
+    <p id="global-toast" class="hidden w-full text-center text-xs font-semibold mb-3 px-4 py-2 rounded-xl border"></p>
+
+    <!-- ==================== PANTALLA 1: RANKINGS ==================== -->
+    <section id="screen-ranking" class="w-full rounded-[1.75rem] border border-slate-800 shadow-2xl bg-[#0b101e]/95 p-4 md:p-6">
+      <!-- ENCABEZADO -->
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h1 class="text-xl md:text-2xl font-black text-white tracking-tight">Rankings</h1>
+          <p id="ranking-context-subtitle" class="text-[11px] md:text-xs text-slate-400 mt-0.5">Steam • Todos los videojuegos • Juegos al 100%</p>
+        </div>
+        <span id="ranking-count-badge" class="shrink-0 text-[11px] font-bold text-slate-300 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">0 jugadores</span>
+      </div>
+
+      <!-- BARRA COLAPSABLE SOLO EN MÓVIL -->
+      <div class="md:hidden mb-3">
+        <button onclick="toggleMobileFilters()" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/90 text-left">
+          <div class="min-w-0">
+            <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-500">Filtros activos</div>
+            <div id="mobile-filter-summary" class="text-xs font-bold text-white truncate">Steam · Todos · Juegos al 100% · Global</div>
+          </div>
+          <span id="mobile-filter-chevron" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-extrabold text-amber-400">Filtros ▾</span>
+        </button>
+      </div>
+
+      <!-- PANEL DE FILTROS SECUENCIALES (SIEMPRE VISIBLE EN WEB, COLAPSABLE EN MÓVIL) -->
+      <div id="filters-panel" class="hidden md:block mb-5 p-3.5 md:p-4 rounded-2xl bg-slate-950/85 border border-slate-800/90 space-y-3">
+        <div id="filters-grid" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <!-- 1. PLATAFORMA -->
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">Juego de Steam</label>
-            <select id="leaderboard-steam-game" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-sky-500/40 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
-              <option value="">Sin juegos aún</option>
+            <label for="filter-platform" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">1. Plataforma</label>
+            <select id="filter-platform" onchange="onPlatformChange(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none">
+              <option value="steam">Steam</option>
+              <option value="riot">Riot Games</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800/80">
-            <button onclick="setSteamGameSort('logros')" id="steam-subsort-logros" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300 transition-all">Ordenar por % Logros</button>
-            <button onclick="setSteamGameSort('horas')" id="steam-subsort-horas" class="py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Ordenar por Horas</button>
-          </div>
-        </div>
-      </div>
 
-      <!-- CONTROLES LOL -->
-      <div id="controls-lol" class="hidden space-y-2.5 mb-3">
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/70 rounded-xl border border-slate-800/80">
-          <button onclick="setLolMode('maestria')" id="rank-mode-maestria" class="py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all">Maestría por Campeón</button>
-          <button onclick="setLolMode('nivel')" id="rank-mode-nivel" class="py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all">Nivel de Invocador</button>
-        </div>
-
-        <div id="champ-filter-wrapper">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1">Campeón</label>
-          <select id="leaderboard-champ" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-amber-500/40 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
-            <option value="">Sin campeones aún</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- FILTROS COMPARTIDOS (ALCANCE + REFERENCIAS) -->
-      <div class="space-y-2.5 mb-4">
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Alcance</label>
-          <select id="leaderboard-scope" onchange="renderLeaderboard()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs font-bold text-white focus:outline-none">
-            <option value="GLOBAL">Global</option>
-          </select>
-        </div>
-
-        <label class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 cursor-pointer select-none">
+          <!-- 2. VIDEOJUEGO -->
           <div>
-            <div class="text-[11px] font-bold text-slate-200">Incluir perfiles de referencia</div>
-            <div class="text-[10px] text-slate-500">Compárate con pros y referentes sin reclamar</div>
+            <label for="filter-game" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">2. Videojuego</label>
+            <select id="filter-game" onchange="onGameChange(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none"></select>
           </div>
-          <div class="relative inline-flex items-center shrink-0">
-            <input id="toggle-references" type="checkbox" onchange="handleReferenceToggle()" class="sr-only peer">
-            <div class="w-9 h-5 bg-slate-800 rounded-full peer peer-checked:bg-amber-400 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+
+          <!-- 3. RANKING -->
+          <div>
+            <label for="filter-metric" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">3. Ranking</label>
+            <select id="filter-metric" onchange="onMetricChange(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none"></select>
           </div>
-        </label>
+
+          <!-- 4. CAMPEÓN (CONDICIONAL SOLO LOL MAESTRÍA) -->
+          <div id="filter-champ-wrapper" class="hidden">
+            <label for="filter-champion" class="block text-[10px] font-extrabold uppercase tracking-wider text-amber-400 mb-1.5">4. Campeón</label>
+            <select id="filter-champion" onchange="onChampionChange(this.value)" class="w-full bg-slate-900 border border-amber-500/40 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none"></select>
+          </div>
+
+          <!-- 4/5. ALCANCE -->
+          <div>
+            <label id="filter-scope-label" for="filter-scope" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">4. Alcance</label>
+            <select id="filter-scope" onchange="onScopeChange(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none"></select>
+          </div>
+        </div>
+
+        <!-- PIE DE FILTROS: REFERENCIAS + BOTÓN CERRAR EN MÓVIL -->
+        <div class="pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <div class="relative inline-flex items-center shrink-0">
+              <input id="toggle-references" type="checkbox" onchange="handleReferenceToggle()" class="sr-only peer">
+              <div class="w-9 h-5 bg-slate-800 rounded-full peer peer-checked:bg-amber-400 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-300">Incluir perfiles de referencia <span class="text-slate-500 hidden sm:inline">(pros sin reclamar)</span></span>
+          </label>
+
+          <button onclick="toggleMobileFilters(false)" id="mobile-apply-btn" class="md:hidden w-full py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold">
+            Aplicar y ver ranking
+          </button>
+        </div>
       </div>
 
+      <!-- AVISO CONTEXTUAL (EJ. AMIGOS VACÍO O INVITADO) -->
+      <div id="ranking-banner-note" class="hidden mb-3.5 px-4 py-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2"></div>
+
+      <!-- LISTA DEL RANKING -->
       <div id="leaderboard-list" class="space-y-2.5">
-        <p class="text-xs text-slate-400 text-center py-6">Cargando ranking...</p>
+        <p class="text-xs text-slate-400 text-center py-8">Cargando ranking...</p>
       </div>
-    </div>
+    </section>
 
-    <!-- PANTALLA 2: PERFIL UNIFICADO -->
-    <div id="screen-perfil" class="hidden w-full rounded-[2rem] overflow-hidden border border-amber-500/20 shadow-2xl bg-[#0b101e] relative">
+    <!-- ==================== PANTALLA 2: PERFIL UNIFICADO ==================== -->
+    <section id="screen-perfil" class="hidden w-full rounded-[1.75rem] overflow-hidden border border-slate-800 shadow-2xl bg-[#0b101e]/95">
 
       <!-- ESTADO VACÍO -->
-      <div id="perfil-empty" class="hidden p-8 text-center">
-        <p class="text-sm font-bold text-white mb-1">Aún no has seleccionado un perfil</p>
-        <p class="text-xs text-slate-400 mb-4">Toca a cualquier jugador en Rankings o inicia sesión para crear el tuyo.</p>
-        <button onclick="loginWithDiscord()" class="px-4 py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-extrabold text-xs">Continuar con Discord</button>
+      <div id="perfil-empty" class="hidden p-10 text-center">
+        <p class="text-base font-extrabold text-white mb-1">Aún no has seleccionado un perfil</p>
+        <p class="text-xs text-slate-400 mb-5">Toca a cualquier jugador en Rankings o inicia sesión con Discord para crear el tuyo.</p>
+        <button onclick="loginWithDiscord()" class="px-5 py-2.5 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white font-extrabold text-xs">Continuar con Discord</button>
       </div>
 
       <!-- CONTENIDO DEL PERFIL -->
       <div id="perfil-content">
-        <div id="profile-banner" class="relative h-28 bg-cover bg-center bg-slate-900">
-          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-[#0b101e]/70 to-[#0b101e]"></div>
-          <button onclick="switchTab('ranking')" class="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full bg-slate-950/80 hover:bg-slate-900 text-[10px] font-bold text-slate-200 border border-slate-700/80 transition-all">← Ranking</button>
+        <!-- BANNER SUPERIOR -->
+        <div id="profile-banner" class="relative h-32 md:h-44 bg-cover bg-center bg-slate-900">
+          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-[#0b101e]/70 to-[#0b101e]"></div>
+          <button onclick="switchTab('ranking')" class="absolute top-3.5 left-4 z-20 px-3 py-1.5 rounded-full bg-slate-950/80 hover:bg-slate-900 text-[11px] font-bold text-slate-200 border border-slate-700/80 transition-all">← Volver a Rankings</button>
         </div>
 
-        <div class="px-6 pb-5 -mt-12 relative z-10 border-b border-slate-800/80">
-          <div class="relative w-24 h-24 rounded-full p-1 bg-gradient-to-b from-amber-400 via-amber-600 to-slate-900 shadow-xl">
-            <img id="profile-avatar" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png" class="w-full h-full rounded-full object-cover border-2 border-slate-950" />
-          </div>
-          <div class="mt-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 id="profile-name" class="text-2xl font-extrabold text-white tracking-tight">--</h1>
-              <span id="profile-ref-badge" class="hidden text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">Referencia • Sin reclamar</span>
+        <!-- CABECERA DEL JUGADOR -->
+        <div class="px-5 md:px-7 pb-6 -mt-14 md:-mt-16 relative z-10 border-b border-slate-800/80">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div class="flex items-end gap-4 min-w-0">
+              <div class="w-24 h-24 md:w-28 md:h-28 shrink-0 rounded-full p-1 bg-gradient-to-b from-amber-400 via-amber-600 to-slate-900 shadow-xl">
+                <img id="profile-avatar" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png" class="w-full h-full rounded-full object-cover border-2 border-slate-950" />
+              </div>
+              <div class="pb-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h1 id="profile-name" class="text-2xl md:text-3xl font-black text-white tracking-tight truncate">--</h1>
+                  <span id="profile-ref-badge" class="hidden text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40">Referencia • Sin reclamar</span>
+                </div>
+                <p id="profile-bio" class="text-xs text-slate-400 mt-1 truncate">--</p>
+
+                <!-- CONTADORES SOCIALES -->
+                <div id="profile-social-stats" class="flex items-center gap-3.5 mt-2.5 text-xs">
+                  <button onclick="openSocialModal('friends')" class="hover:text-emerald-300 transition-colors">
+                    <span id="stat-friends-count" class="font-black text-white">0</span> <span class="text-slate-400">Amigos</span>
+                  </button>
+                  <button onclick="openSocialModal('followers')" class="hover:text-amber-300 transition-colors">
+                    <span id="stat-followers-count" class="font-black text-white">0</span> <span class="text-slate-400">Seguidores</span>
+                  </button>
+                  <button onclick="openSocialModal('following')" class="hover:text-sky-300 transition-colors">
+                    <span id="stat-following-count" class="font-black text-white">0</span> <span class="text-slate-400">Siguiendo</span>
+                  </button>
+                </div>
+              </div>
             </div>
-            <p id="profile-bio" class="text-xs text-slate-400 mt-0.5">--</p>
+
+            <!-- BOTÓN DE ACCIÓN SOCIAL O GESTIÓN -->
+            <div id="profile-header-actions" class="flex flex-wrap items-center gap-2 shrink-0"></div>
+          </div>
+
+          <!-- FRANJA DE 4 KPIS GLOBALES -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-5">
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-amber-500/25">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Juegos al 100%</div>
+              <div id="kpi-global-perfect" class="text-xl font-black text-amber-400 mt-0.5">--</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Logros Steam</div>
+              <div id="kpi-global-achievements" class="text-xl font-black text-white mt-0.5">--</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Horas en Steam</div>
+              <div id="kpi-global-hours" class="text-xl font-black text-sky-300 mt-0.5">--</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Main LoL</div>
+              <div id="kpi-global-lol" class="text-base md:text-lg font-black text-amber-300 mt-1 truncate">--</div>
+            </div>
           </div>
         </div>
 
-        <!-- SECCIÓN 1: VITRINA DE STEAM -->
-        <div class="p-6 border-b border-slate-800/80">
-          <div class="flex items-center justify-between mb-3">
-            <div class="text-[10px] font-extrabold uppercase tracking-widest text-sky-400">Vitrina • Steam</div>
-            <span id="steam-kpi-perfect-rank" class="hidden text-[10px] font-black px-2.5 py-0.5 rounded-full bg-sky-400/15 text-sky-300 border border-sky-500/30">#-- Global</span>
+        <!-- SELECTOR DE VISTA DE PLATAFORMA EN PERFIL -->
+        <div class="px-5 md:px-7 pt-5 pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="w-full sm:w-64">
+            <label for="profile-view-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Vista de plataforma</label>
+            <select id="profile-view-select" onchange="setProfileSection(this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none">
+              <option value="all">Resumen general</option>
+              <option value="steam">Steam</option>
+              <option value="riot">Riot Games • League of Legends</option>
+            </select>
           </div>
+        </div>
 
-          <!-- SIN STEAM VINCULADO -->
-          <div id="profile-steam-empty" class="hidden p-5 rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 text-center">
-            <p class="text-xs text-slate-400 mb-3">Este perfil aún no tiene una cuenta de Steam vinculada.</p>
-            <button onclick="connectSteam()" id="profile-btn-link-steam" class="hidden px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-all">Conectar con Steam</button>
-          </div>
+        <!-- CONTENIDO DE VITRINAS (2 COLUMNAS EN DESKTOP PARA RESUMEN GENERAL) -->
+        <div id="profile-sections-grid" class="p-5 md:p-7 pt-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-          <!-- STEAM PRIVADO -->
-          <div id="profile-steam-private" class="hidden p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2">
-            <div class="text-xs font-extrabold text-amber-300">Detalles de juegos en privado en Steam</div>
-            <p class="text-[11px] text-slate-300 leading-relaxed">Steam no permite leer horas ni logros porque los <b>Detalles de juegos</b> están privados. Cámbialo a <b>Público</b> en tu configuración de Steam y vuelve a sincronizar.</p>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-[11px] font-bold">Abrir privacidad en Steam ↗</a>
-              <button onclick="refreshSteamUser(true)" id="profile-btn-resync-steam" class="hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold">Reintentar sincronización</button>
-            </div>
-          </div>
-
-          <!-- CONTENIDO STEAM PÚBLICO -->
-          <div id="profile-steam-content" class="hidden space-y-3">
-            <div class="grid grid-cols-3 gap-2">
-              <div class="p-3 rounded-xl bg-slate-950/90 border border-sky-500/30 text-center">
-                <div id="steam-kpi-perfect" class="text-lg font-black text-amber-400 leading-none">0</div>
-                <div class="text-[9px] font-bold uppercase text-slate-400 mt-1">Al 100%</div>
+          <!-- SECCIÓN 1: VITRINA DE STEAM -->
+          <div id="profile-section-steam" class="rounded-2xl border border-slate-800/90 bg-slate-950/50 p-5 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-widest text-sky-400">Steam</span>
+                <span id="steam-kpi-perfect-rank" class="hidden text-[10px] font-black px-2.5 py-0.5 rounded-full bg-sky-400/15 text-sky-300 border border-sky-500/30">#-- Global</span>
               </div>
-              <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-center">
-                <div id="steam-kpi-achievements" class="text-lg font-black text-white leading-none">0</div>
-                <div class="text-[9px] font-bold uppercase text-slate-400 mt-1">Logros</div>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-center">
-                <div id="steam-kpi-hours" class="text-lg font-black text-sky-300 leading-none">0 h</div>
-                <div class="text-[9px] font-bold uppercase text-slate-400 mt-1">Horas totales</div>
+              <div id="profile-steam-own-actions" class="hidden flex items-center gap-1.5">
+                <button onclick="refreshSteamUser(false)" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-bold transition-all">↻ Actualizar</button>
+                <button onclick="refreshSteamUser(true)" title="Re-escanea todo el Top 50 para detectar nuevos DLCs" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-bold transition-all">Escaneo DLCs</button>
               </div>
             </div>
 
-            <div class="pt-1">
-              <div id="profile-steam-games-title" class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Juegos completados al 100%</div>
+            <!-- SIN STEAM VINCULADO -->
+            <div id="profile-steam-empty" class="hidden p-6 rounded-2xl border border-dashed border-slate-700 bg-slate-950/70 text-center my-auto">
+              <p class="text-xs text-slate-400 mb-3">Este perfil aún no tiene una cuenta de Steam vinculada.</p>
+              <button onclick="connectSteam()" id="profile-btn-link-steam" class="hidden px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition-all">Conectar con Steam</button>
+            </div>
+
+            <!-- STEAM PRIVADO -->
+            <div id="profile-steam-private" class="hidden p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-left space-y-2.5">
+              <div class="text-xs font-extrabold text-amber-300">Detalles de juegos en privado en Steam</div>
+              <p class="text-[11px] text-slate-300 leading-relaxed">Steam no permite leer horas ni logros porque los <b>Detalles de juegos</b> están privados. Cámbialo a <b>Público</b> en tu configuración de Steam y vuelve a sincronizar.</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="https://steamcommunity.com/my/edit/settings" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/40 text-[11px] font-bold">Abrir privacidad en Steam ↗</a>
+                <button onclick="refreshSteamUser(true)" id="profile-btn-resync-steam" class="hidden px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold">Reintentar sincronización</button>
+              </div>
+            </div>
+
+            <!-- CONTENIDO STEAM PÚBLICO -->
+            <div id="profile-steam-content" class="hidden space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div id="profile-steam-games-title" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Juegos completados al 100%</div>
+                <select id="profile-steam-list-mode" onchange="onProfileSteamListModeChange(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-200 focus:outline-none">
+                  <option value="perfect">Solo 100%</option>
+                  <option value="all">Todos escaneados</option>
+                </select>
+              </div>
+
               <div id="profile-steam-games-list" class="space-y-2"></div>
               <button onclick="toggleShowAllSteamGames()" id="profile-steam-toggle-all" class="hidden w-full mt-2 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-bold text-sky-300 transition-all"></button>
             </div>
           </div>
-        </div>
 
-        <!-- SECCIÓN 2: DESTACADO LEAGUE OF LEGENDS -->
-        <div class="p-6">
-          <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 mb-2.5">Destacado • League of Legends</div>
-
-          <div id="profile-lol-empty" class="hidden p-5 rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 text-center">
-            <p class="text-xs text-slate-400 mb-3">Este perfil aún no tiene una cuenta de League of Legends vinculada.</p>
-            <button onclick="openRiotModal()" id="profile-btn-link-lol" class="hidden px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">Vincular League of Legends</button>
-          </div>
-
-          <div id="profile-lol-card" class="relative rounded-2xl overflow-hidden hextech-border h-48 shadow-2xl bg-slate-900">
-            <img id="hero-bg-img" src="" class="absolute inset-0 w-full h-full object-cover object-top hidden" />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/25"></div>
-            <div class="relative z-10 p-4 h-full flex flex-col justify-between">
-              <div class="flex justify-between items-start gap-2">
-                <span id="hero-rank-badge" class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">#-- Global</span>
-                <span id="hero-lvl-badge" class="bg-slate-950/85 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 shrink-0">Maestría --</span>
+          <!-- SECCIÓN 2: DESTACADO LEAGUE OF LEGENDS -->
+          <div id="profile-section-riot" class="rounded-2xl border border-slate-800/90 bg-slate-950/50 p-5 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400">Riot Games • LoL</span>
+                <span id="profile-lol-level-pill" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">Nivel --</span>
               </div>
-              <div class="flex justify-between items-end gap-2">
-                <div>
-                  <p class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Campeón Principal</p>
-                  <h2 id="hero-title" class="text-2xl font-black text-white leading-tight mt-0.5">--</h2>
+              <div id="profile-lol-own-actions" class="hidden flex items-center gap-1.5">
+                <button onclick="refreshActiveLol()" id="btn-refresh-lol" class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/35 text-[11px] font-bold transition-all">↻ Actualizar</button>
+                <button onclick="openRiotModal()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-bold transition-all">Cambiar</button>
+              </div>
+            </div>
+
+            <div id="profile-lol-empty" class="hidden p-6 rounded-2xl border border-dashed border-slate-700 bg-slate-950/70 text-center my-auto">
+              <p class="text-xs text-slate-400 mb-3">Este perfil aún no tiene una cuenta de League of Legends vinculada.</p>
+              <button onclick="openRiotModal()" id="profile-btn-link-lol" class="hidden px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">Vincular League of Legends</button>
+            </div>
+
+            <div id="profile-lol-card" class="relative rounded-2xl overflow-hidden hextech-border h-56 shadow-2xl bg-slate-900">
+              <img id="hero-bg-img" src="" class="absolute inset-0 w-full h-full object-cover object-top hidden" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/25"></div>
+              <div class="relative z-10 p-4 h-full flex flex-col justify-between">
+                <div class="flex justify-between items-start gap-2">
+                  <span id="hero-rank-badge" class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full uppercase">#-- Global</span>
+                  <span id="hero-lvl-badge" class="bg-slate-950/85 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-500/40 shrink-0">Maestría --</span>
                 </div>
-                <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl px-3.5 py-2 text-right shrink-0">
-                  <div id="hero-metric-val" class="text-lg font-black text-amber-400 leading-none">--</div>
-                  <div class="text-[9px] font-bold text-slate-300 uppercase tracking-wider mt-1">Pts Maestría</div>
+                <div class="flex justify-between items-end gap-2">
+                  <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400">Campeón Principal</p>
+                    <h2 id="hero-title" class="text-2xl font-black text-white leading-tight mt-0.5">--</h2>
+                  </div>
+                  <div class="bg-slate-950/90 border border-amber-500/40 rounded-xl px-3.5 py-2 text-right shrink-0">
+                    <div id="hero-metric-val" class="text-lg font-black text-amber-400 leading-none">--</div>
+                    <div class="text-[9px] font-bold text-slate-300 uppercase tracking-wider mt-1">Pts Maestría</div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
+
         </div>
       </div>
+    </section>
 
-    </div>
   </div>
 
   <script>
@@ -445,12 +579,16 @@
     const supabaseKey = 'sb_publishable_ktkzsIAjh8gXWQnt519qjg_GlixCYl4';
     const db = window.supabase.createClient(supabaseUrl, supabaseKey);
 
+    // Lista completa ordenada alfabéticamente (con "Otro" al final)
     const COUNTRIES = [
-      'Chile', 'Argentina', 'México', 'Colombia', 'Perú', 'España',
-      'Estados Unidos', 'Corea del Sur', 'Uruguay', 'Ecuador', 'Venezuela',
-      'Bolivia', 'Paraguay', 'Brasil', 'Costa Rica', 'Panamá',
-      'República Dominicana', 'Canadá', 'Dinamarca', 'Francia',
-      'Alemania', 'Reino Unido', 'China', 'Japón', 'Otro'
+      'Alemania', 'Argentina', 'Australia', 'Austria', 'Bélgica', 'Bolivia', 'Brasil',
+      'Canadá', 'Chile', 'China', 'Colombia', 'Corea del Sur', 'Costa Rica', 'Cuba',
+      'Dinamarca', 'Ecuador', 'El Salvador', 'España', 'Estados Unidos', 'Finlandia',
+      'Francia', 'Guatemala', 'Honduras', 'India', 'Irlanda', 'Italia', 'Japón',
+      'México', 'Nicaragua', 'Noruega', 'Nueva Zelanda', 'Países Bajos', 'Panamá',
+      'Paraguay', 'Perú', 'Polonia', 'Portugal', 'Puerto Rico', 'Reino Unido',
+      'República Dominicana', 'Rusia', 'Suecia', 'Suiza', 'Taiwán', 'Turquía',
+      'Ucrania', 'Uruguay', 'Venezuela', 'Otro'
     ];
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -463,21 +601,40 @@
       window.history.replaceState({}, document.title, cleanUrl);
     }
 
+    // Estado de sesión
     let currentAuthUser = null;
     let activeProfile = null;       // gk_profiles
     let activeRiotPlayer = null;    // gk_players
     let activeSteamAccount = null;  // gk_steam_accounts
 
+    // Estado social del usuario logueado
+    let myFollowingIds = new Set();
+    let myFollowerIds = new Set();
+    let myFriendIds = new Set();
+
+    // Estado de filtros secuenciales en Rankings
     let currentTab = 'ranking';
-    let currentPlatform = 'steam';      // 'steam' | 'lol'
-    let currentSteamMode = 'platinos';  // 'platinos' | 'juego'
-    let currentSteamGameSort = 'logros';// 'logros' | 'horas'
-    let currentLolMode = 'maestria';    // 'maestria' | 'nivel'
+    let currentPlatform = 'steam';      // 'steam' | 'riot'
+    let currentGame = 'ALL';            // 'ALL' | '<steam_app_id>' | 'lol'
+    let currentMetric = 'platinos';     // 'platinos' | 'logros_totales' | 'horas_totales' | 'pct_logros' | 'horas_juego' | 'maestria' | 'nivel'
+    let currentChampion = '';
+    let currentScope = 'GLOBAL';        // 'GLOBAL' | 'FRIENDS' | '<country>'
     let includeReferences = false;
-    let viewedProfileId = null;
-    let profileSteamGamesCache = [];
-    let showAllSteamGames = false;
+    let mobileFiltersOpen = false;
+
+    // Cachés de opciones dinámicas
+    let availableSteamGames = [];       // [{ appId, name, count }]
+    let availableLolChamps = [];        // [string]
+    let availableCountries = [];        // [string]
     let ddCache = null;
+
+    // Estado de Perfil visto
+    let viewedProfileId = null;
+    let viewedProfileData = null;
+    let viewedSocialLists = { friends: [], followers: [], following: [] };
+    let profileAllSteamGames = [];
+    let profileSteamListMode = 'perfect'; // 'perfect' | 'all'
+    let showAllSteamGames = false;
 
     function esc(str) {
       return String(str ?? '')
@@ -527,13 +684,163 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById('global-toast');
       el.textContent = msg;
-      el.className = `w-full text-center text-[11px] font-semibold mb-3 ${isError ? 'text-rose-400' : 'text-teal-400'}`;
+      el.className = isError
+        ? 'w-full text-center text-xs font-semibold mb-3 px-4 py-2 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-300'
+        : 'w-full text-center text-xs font-semibold mb-3 px-4 py-2 rounded-xl border border-teal-500/40 bg-teal-500/10 text-teal-300';
       el.classList.remove('hidden');
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.add('hidden'), 5000);
     }
 
-    // 2. STEAM OPENID + SINCRONIZACIÓN POR LOTES (TOP 50 + CACHÉ)
+    // 2. CAPA SOCIAL (gk_follows)
+    async function loadMyFollowGraph() {
+      myFollowingIds = new Set();
+      myFollowerIds = new Set();
+      myFriendIds = new Set();
+
+      if (!activeProfile) return;
+
+      const { data, error } = await db
+        .from('gk_follows')
+        .select('follower_id, following_id')
+        .or(`follower_id.eq.${activeProfile.id},following_id.eq.${activeProfile.id}`);
+
+      if (error || !data) return;
+
+      data.forEach(row => {
+        if (row.follower_id === activeProfile.id) myFollowingIds.add(row.following_id);
+        if (row.following_id === activeProfile.id) myFollowerIds.add(row.follower_id);
+      });
+
+      myFollowingIds.forEach(id => {
+        if (myFollowerIds.has(id)) myFriendIds.add(id);
+      });
+    }
+
+    async function loadProfileSocialData(profileId) {
+      const { data, error } = await db
+        .from('gk_follows')
+        .select('follower_id, following_id')
+        .or(`follower_id.eq.${profileId},following_id.eq.${profileId}`);
+
+      if (error || !data) {
+        return { friends: [], followers: [], following: [] };
+      }
+
+      const followersSet = new Set();
+      const followingSet = new Set();
+
+      data.forEach(r => {
+        if (r.following_id === profileId) followersSet.add(r.follower_id);
+        if (r.follower_id === profileId) followingSet.add(r.following_id);
+      });
+
+      const friendsSet = new Set([...followingSet].filter(id => followersSet.has(id)));
+      const allIds = [...new Set([...followersSet, ...followingSet])];
+
+      let profileMap = {};
+      if (allIds.length > 0) {
+        const { data: profs } = await db
+          .from('gk_profiles')
+          .select('id, username, country, avatar_url')
+          .in('id', allIds);
+        (profs || []).forEach(p => { profileMap[p.id] = p; });
+      }
+
+      const toList = (setObj) => [...setObj]
+        .map(id => profileMap[id])
+        .filter(Boolean)
+        .sort((a, b) => a.username.localeCompare(b.username, 'es'));
+
+      return {
+        friends: toList(friendsSet),
+        followers: toList(followersSet),
+        following: toList(followingSet)
+      };
+    }
+
+    async function toggleFollowUser(targetProfileId) {
+      if (!activeProfile) {
+        showToast('Inicia sesión con Discord para seguir jugadores y armar tu ranking de amigos.', true);
+        return;
+      }
+      if (!targetProfileId || targetProfileId === activeProfile.id) return;
+
+      const currentlyFollowing = myFollowingIds.has(targetProfileId);
+      const btn = document.getElementById('btn-social-follow');
+      if (btn) btn.disabled = true;
+
+      try {
+        if (currentlyFollowing) {
+          const { error } = await db
+            .from('gk_follows')
+            .delete()
+            .eq('follower_id', activeProfile.id)
+            .eq('following_id', targetProfileId);
+          if (error) throw error;
+          showToast('Dejaste de seguir a este jugador.');
+        } else {
+          const { error } = await db
+            .from('gk_follows')
+            .insert({ follower_id: activeProfile.id, following_id: targetProfileId });
+          if (error) throw error;
+          const becameFriend = myFollowerIds.has(targetProfileId);
+          showToast(becameFriend ? '¡Ahora son Amigos! Ya compiten en el filtro Amigos.' : 'Ahora sigues a este jugador.');
+        }
+
+        await loadMyFollowGraph();
+        if (viewedProfileId === targetProfileId) {
+          await openPlayerProfile(targetProfileId, false);
+        }
+        if (currentScope === 'FRIENDS') {
+          await renderLeaderboard();
+        }
+      } catch (err) {
+        showToast('No se pudo actualizar el seguimiento: ' + err.message, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openSocialModal(kind) {
+      const titles = {
+        friends: 'Amigos (Seguimiento mutuo)',
+        followers: 'Seguidores',
+        following: 'Siguiendo'
+      };
+      const list = viewedSocialLists[kind] || [];
+      document.getElementById('social-modal-title').textContent = titles[kind] || 'Red social';
+      document.getElementById('social-modal-sub').textContent = `${viewedProfileData?.username || ''} • ${list.length} ${list.length === 1 ? 'jugador' : 'jugadores'}`;
+
+      const container = document.getElementById('social-modal-list');
+      if (list.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Sin jugadores en esta lista todavía.</p>';
+      } else {
+        container.innerHTML = list.map(u => {
+          const avatar = u.avatar_url || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+          const isMe = activeProfile && activeProfile.id === u.id;
+          const isFriend = activeProfile && myFriendIds.has(u.id);
+          return `
+            <button onclick="closeSocialModal(); openPlayerProfile('${esc(u.id)}')" class="w-full text-left p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 flex items-center justify-between gap-2 transition-all">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${esc(avatar)}" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-white truncate">${esc(u.username)} ${isMe ? '<span class="text-[10px] text-sky-400">(Tú)</span>' : ''}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${esc(u.country || '')}</div>
+                </div>
+              </div>
+              ${isFriend ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Amigo</span>' : '<span class="text-[10px] text-slate-500 font-bold shrink-0">Ver →</span>'}
+            </button>`;
+        }).join('');
+      }
+      document.getElementById('modal-social').classList.remove('hidden');
+    }
+
+    function closeSocialModal() {
+      document.getElementById('modal-social').classList.add('hidden');
+    }
+
+    // 3. STEAM OPENID + SINCRONIZACIÓN POR LOTES (TOP 50 + CACHÉ + ESCANEO DLCs)
     function connectSteam() {
       if (!activeProfile) {
         showToast('Inicia sesión primero para conectar Steam.', true);
@@ -560,7 +867,6 @@
       try {
         openSteamSyncModal('Conectando con Steam...', 'Verificando cuenta y leyendo biblioteca...', 10);
 
-        // 1. Verificar que el SteamID no pertenezca a otro usuario
         const { data: existingOwner } = await db
           .from('gk_steam_accounts')
           .select('steam_id, profile_id')
@@ -571,12 +877,10 @@
           throw new Error('Esta cuenta de Steam ya está vinculada a otro usuario de Project GK.');
         }
 
-        // Si el usuario está reemplazando su propia cuenta de Steam por otra distinta
         if (activeSteamAccount && activeSteamAccount.steam_id !== steamId) {
           await db.from('gk_steam_accounts').delete().eq('steam_id', activeSteamAccount.steam_id);
         }
 
-        // 2. Traer resumen + biblioteca completa + Top 50
         const ovRes = await fetch(`/.netlify/functions/steam-sync?mode=overview&steamId=${encodeURIComponent(steamId)}`);
         const overview = await ovRes.json();
         if (!ovRes.ok || overview.error) {
@@ -603,11 +907,9 @@
           activeProfile.avatar_url = overview.avatarUrl;
         }
 
-        // Si la biblioteca está privada, avisar y cerrar limpio
         if (!overview.isPublic) {
           const { data: refreshedAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
           activeSteamAccount = refreshedAcc;
-          updateTopBar();
           closeSteamSyncModal();
           await openPlayerProfile(activeProfile.id, true);
           showToast('Steam conectado, pero tus Detalles de juegos están en privado.', true);
@@ -623,14 +925,12 @@
           }).eq('steam_id', overview.steamId);
           const { data: refreshedAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
           activeSteamAccount = refreshedAcc;
-          updateTopBar();
           closeSteamSyncModal();
           await refreshSteamUIAfterSync();
           showToast('Steam conectado (sin juegos con tiempo registrado).');
           return;
         }
 
-        // 3. Caché inteligente: comparar horas actuales vs horas ya escaneadas en Supabase
         const { data: cachedGames } = await db
           .from('gk_steam_games')
           .select('app_id, scanned_playtime_minutes, achievements_checked_at, is_perfect')
@@ -656,7 +956,7 @@
 
         if (toScan.length > 0) {
           openSteamSyncModal(
-            `Escaneando Top ${top50.length} de Steam`,
+            mustForceScan ? `Escaneo completo (${top50.length} juegos)` : `Escaneando Top ${top50.length} de Steam`,
             `Analizando logros de ${toScan.length} ${toScan.length === 1 ? 'juego actualizado' : 'juegos'}...`,
             18,
             `0 / ${toScan.length} escaneados`
@@ -733,8 +1033,8 @@
             scannedCount += batch.length;
             const pct = 18 + Math.round((scannedCount / toScan.length) * 76);
             openSteamSyncModal(
-              `Escaneando Top ${top50.length} de Steam`,
-              `Procesando logros y juegos al 100%...`,
+              mustForceScan ? `Escaneo completo (${top50.length} juegos)` : `Escaneando Top ${top50.length} de Steam`,
+              'Procesando logros y juegos al 100%...',
               pct,
               `${scannedCount} / ${toScan.length} juegos · ${perfectFoundNow} al 100% detectados`
             );
@@ -748,7 +1048,6 @@
           await db.from('gk_steam_accounts').update({ is_public: false, updated_at: new Date().toISOString() }).eq('steam_id', overview.steamId);
           const { data: refreshedAcc } = await db.from('gk_steam_accounts').select('*').eq('steam_id', overview.steamId).maybeSingle();
           activeSteamAccount = refreshedAcc;
-          updateTopBar();
           closeSteamSyncModal();
           await openPlayerProfile(activeProfile.id, true);
           showToast('Tus logros en Steam están en privado. Haz públicos tus Detalles de juegos.', true);
@@ -762,7 +1061,6 @@
           if (fbErr) throw new Error('Error guardando juegos sin logros en Supabase: ' + fbErr.message);
         }
 
-        // 4. Recalcular totales reales desde gk_steam_games
         openSteamSyncModal('Cerrando sincronización...', 'Calculando ranking de juegos al 100%...', 98);
         const { data: allMyGames } = await db
           .from('gk_steam_games')
@@ -805,15 +1103,13 @@
     }
 
     async function refreshSteamUIAfterSync() {
-      updateTopBar();
-      currentPlatform = 'steam';
-      await loadFilterOptions('', '', document.getElementById('leaderboard-scope').value);
-      setRankingPlatform('steam', false);
+      await loadFilterOptions();
+      syncAllFilterDropdowns();
       await renderLeaderboard();
       await openPlayerProfile(activeProfile.id, true);
     }
 
-    // 3. DATA DRAGON + CONSULTA RIOT
+    // 4. DATA DRAGON + CONSULTA RIOT
     async function getDataDragon() {
       if (ddCache) return ddCache;
       const verRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
@@ -913,7 +1209,7 @@
       }
     }
 
-    // 4. AUTENTICACIÓN (DISCORD + SESIÓN)
+    // 5. AUTENTICACIÓN (DISCORD + SESIÓN)
     async function loginWithDiscord() {
       const status = document.getElementById('auth-status');
       if (status) status.textContent = '';
@@ -933,6 +1229,9 @@
       activeRiotPlayer = null;
       activeSteamAccount = null;
       viewedProfileId = null;
+      myFollowingIds = new Set();
+      myFollowerIds = new Set();
+      myFriendIds = new Set();
       showScreen('screen-auth');
     }
 
@@ -971,13 +1270,14 @@
 
       const [riotRes, steamRes] = await Promise.all([
         db.from('gk_players').select('*').eq('profile_id', profile.id).maybeSingle(),
-        db.from('gk_steam_accounts').select('*').eq('profile_id', profile.id).maybeSingle()
+        db.from('gk_steam_accounts').select('*').eq('profile_id', profile.id).maybeSingle(),
+        loadMyFollowGraph()
       ]);
 
       activeRiotPlayer = riotRes.data || null;
       activeSteamAccount = steamRes.data || null;
 
-      const defaultPlatform = (pendingSteamId || activeSteamAccount) ? 'steam' : (activeRiotPlayer ? 'lol' : 'steam');
+      const defaultPlatform = (pendingSteamId || activeSteamAccount) ? 'steam' : (activeRiotPlayer ? 'riot' : 'steam');
       await openMainApp(defaultPlatform, activeRiotPlayer?.main_champ || '');
 
       if (pendingSteamError) {
@@ -1071,16 +1371,23 @@
       activeProfile = null;
       activeRiotPlayer = null;
       activeSteamAccount = null;
+      myFollowingIds = new Set();
+      myFollowerIds = new Set();
+      myFriendIds = new Set();
       await openMainApp('steam', '');
     }
 
     async function openMainApp(initialPlatform = 'steam', preferredChamp = '') {
       showScreen('app-main');
       updateTopBar();
-      await loadFilterOptions(preferredChamp, '', 'GLOBAL');
-      setRankingPlatform(initialPlatform, false);
-      setSteamMode('platinos', false);
-      setLolMode(activeRiotPlayer ? 'maestria' : 'nivel', false);
+      currentPlatform = initialPlatform;
+      currentGame = initialPlatform === 'steam' ? 'ALL' : 'lol';
+      currentMetric = initialPlatform === 'steam' ? 'platinos' : 'maestria';
+      currentChampion = preferredChamp || '';
+      currentScope = 'GLOBAL';
+
+      await loadFilterOptions();
+      syncAllFilterDropdowns();
       await renderLeaderboard();
       switchTab('ranking');
     }
@@ -1089,47 +1396,21 @@
       const label = document.getElementById('topbar-user-label');
       const authBtn = document.getElementById('topbar-btn-auth');
       const adminBtn = document.getElementById('topbar-btn-admin-ref');
-      const platBar = document.getElementById('topbar-platforms');
-      const pillSteam = document.getElementById('pill-steam');
-      const pillLol = document.getElementById('pill-lol');
 
       if (isAdminMode) adminBtn.classList.remove('hidden');
 
       if (activeProfile) {
         label.textContent = `${activeProfile.username} • ${activeProfile.country}`;
-        authBtn.textContent = 'Salir';
-        authBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-[11px] font-bold transition-all';
-        platBar.classList.remove('hidden');
-
-        if (activeSteamAccount) {
-          pillSteam.innerHTML = `
-            <button onclick="refreshSteamUser(false)" class="flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-[11px] font-bold truncate transition-all">↻ Steam (${activeSteamAccount.perfect_games_count} al 100%)</button>
-          `;
-        } else {
-          pillSteam.innerHTML = `
-            <button onclick="connectSteam()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-[11px] font-extrabold transition-all">+ Conectar Steam</button>
-          `;
-        }
-
-        if (activeRiotPlayer) {
-          pillLol.innerHTML = `
-            <button onclick="refreshActiveLol()" id="btn-refresh-lol" class="flex-1 py-1.5 px-2 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/35 text-[11px] font-bold truncate transition-all">↻ LoL</button>
-            <button onclick="openRiotModal()" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition-all" title="Cambiar cuenta LoL">⚙</button>
-          `;
-        } else {
-          pillLol.innerHTML = `
-            <button onclick="openRiotModal()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-amber-400/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all">+ Conectar LoL</button>
-          `;
-        }
+        authBtn.innerHTML = '<span>Salir</span>';
+        authBtn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 text-[11px] font-bold transition-all';
       } else {
         label.textContent = 'Modo Explorador';
-        platBar.classList.add('hidden');
-        authBtn.textContent = 'Entrar con Discord';
-        authBtn.className = 'px-2.5 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all';
+        authBtn.innerHTML = '<span>Entrar con Discord</span>';
+        authBtn.className = 'px-3 py-1.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white text-[11px] font-bold transition-all';
       }
     }
 
-    // 5. VINCULAR / ACTUALIZAR RIOT
+    // 6. VINCULAR / ACTUALIZAR RIOT
     function openRiotModal() {
       if (!activeProfile) return;
       document.getElementById('modal-riot-username').textContent = activeProfile.username;
@@ -1175,10 +1456,11 @@
 
         const { data: updatedPlayer } = await db.from('gk_players').select('*').eq('profile_id', activeProfile.id).maybeSingle();
         activeRiotPlayer = updatedPlayer;
-        updateTopBar();
         closeRiotModal();
 
-        await loadFilterOptions(activeRiotPlayer.main_champ, document.getElementById('leaderboard-steam-game').value, document.getElementById('leaderboard-scope').value);
+        if (!currentChampion && activeRiotPlayer?.main_champ) currentChampion = activeRiotPlayer.main_champ;
+        await loadFilterOptions();
+        syncAllFilterDropdowns();
         await renderLeaderboard();
         if (currentTab === 'perfil') {
           await openPlayerProfile(viewedProfileId || activeProfile.id, false);
@@ -1197,31 +1479,28 @@
       if (!activeProfile || !activeRiotPlayer) return;
       const btn = document.getElementById('btn-refresh-lol');
       try {
-        if (btn) { btn.disabled = true; btn.textContent = '...'; }
+        if (btn) { btn.disabled = true; btn.textContent = 'Actualizando...'; }
         const riotData = await fetchRiotData(activeRiotPlayer.name, activeRiotPlayer.tag, activeRiotPlayer.region || 'la2');
         await saveRiotDataForProfile(riotData, activeProfile.id, activeProfile.country, activeRiotPlayer.riot_id);
 
         const { data: updatedPlayer } = await db.from('gk_players').select('*').eq('profile_id', activeProfile.id).maybeSingle();
         activeRiotPlayer = updatedPlayer;
 
-        await loadFilterOptions(
-          document.getElementById('leaderboard-champ').value || activeRiotPlayer.main_champ,
-          document.getElementById('leaderboard-steam-game').value,
-          document.getElementById('leaderboard-scope').value
-        );
+        await loadFilterOptions();
+        syncAllFilterDropdowns();
         await renderLeaderboard();
         if (currentTab === 'perfil') {
           await openPlayerProfile(viewedProfileId || activeProfile.id, false);
         }
-        showToast('Datos de LoL actualizados desde Riot');
+        showToast('Datos de League of Legends actualizados desde Riot');
       } catch (err) {
         showToast(err.message, true);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '↻ LoL'; }
+        if (btn) { btn.disabled = false; btn.textContent = '↻ Actualizar'; }
       }
     }
 
-    // 6. ADMIN (?admin=1): IMPORTAR PERFILES DE REFERENCIA (LOL)
+    // 7. ADMIN (?admin=1): IMPORTAR PERFILES DE REFERENCIA (LOL)
     function openAdminRefModal() {
       document.getElementById('ref-status').textContent = '';
       document.getElementById('modal-ref').classList.remove('hidden');
@@ -1312,9 +1591,14 @@
         document.getElementById('toggle-references').checked = true;
 
         closeAdminRefModal();
-        currentPlatform = 'lol';
-        setRankingPlatform('lol', false);
-        await loadFilterOptions(riotData.top1.name, '', 'GLOBAL');
+        currentPlatform = 'riot';
+        currentGame = 'lol';
+        currentMetric = 'maestria';
+        currentChampion = riotData.top1.name;
+        currentScope = 'GLOBAL';
+        await loadFilterOptions();
+        syncAllFilterDropdowns();
+        switchTab('ranking');
         await renderLeaderboard();
         showToast(`Referencia cargada: ${username} (${riotData.riotId})`);
       } catch (err) {
@@ -1326,22 +1610,21 @@
       }
     }
 
-    // 7. FILTROS DINÁMICOS (STEAM + LOL + PAÍSES)
-    async function handleReferenceToggle() {
-      includeReferences = document.getElementById('toggle-references').checked;
-      await loadFilterOptions(
-        document.getElementById('leaderboard-champ').value,
-        document.getElementById('leaderboard-steam-game').value,
-        document.getElementById('leaderboard-scope').value
-      );
-      await renderLeaderboard();
+    // 8. FILTROS SECUENCIALES DE RANKINGS (1. PLATAFORMA -> 2. VIDEOJUEGO -> 3. RANKING -> 4. CAMPEÓN -> ALCANCE)
+    function toggleMobileFilters(forceState = null) {
+      mobileFiltersOpen = forceState !== null ? forceState : !mobileFiltersOpen;
+      const panel = document.getElementById('filters-panel');
+      const chev = document.getElementById('mobile-filter-chevron');
+      if (mobileFiltersOpen) {
+        panel.classList.remove('hidden');
+        chev.textContent = 'Cerrar ▴';
+      } else {
+        panel.classList.add('hidden');
+        chev.textContent = 'Filtros ▾';
+      }
     }
 
-    async function loadFilterOptions(preferredChamp = '', preferredSteamAppId = '', preferredScope = 'GLOBAL') {
-      const champSelect = document.getElementById('leaderboard-champ');
-      const steamGameSelect = document.getElementById('leaderboard-steam-game');
-      const scopeSelect = document.getElementById('leaderboard-scope');
-
+    async function loadFilterOptions() {
       const [masteriesRes, playersRes, steamGamesRes, steamAccRes] = await Promise.all([
         db.from('gk_masteries').select('champion_name, gk_players(gk_profiles(is_reference))'),
         db.from('gk_players').select('gk_profiles(country, is_reference)'),
@@ -1354,19 +1637,8 @@
         const prof = r.gk_players?.gk_profiles;
         return prof && (includeReferences ? true : !prof.is_reference);
       });
-      const champs = [...new Set(validMasteries.map(r => r.champion_name).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-      champSelect.innerHTML = '';
-      if (champs.length === 0) {
-        champSelect.innerHTML = '<option value="">Sin campeones aún</option>';
-      } else {
-        champs.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c;
-          opt.textContent = c;
-          champSelect.appendChild(opt);
-        });
-        if (preferredChamp && champs.includes(preferredChamp)) champSelect.value = preferredChamp;
-      }
+      availableLolChamps = [...new Set(validMasteries.map(r => r.champion_name).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'es'));
 
       // Juegos Steam
       const gameMap = new Map();
@@ -1375,34 +1647,19 @@
         const prof = acc?.gk_profiles;
         if (!acc?.is_public || !prof) return;
         if (!includeReferences && prof.is_reference) return;
-        if (!gameMap.has(String(r.app_id))) {
-          gameMap.set(String(r.app_id), { appId: String(r.app_id), name: r.name, count: 1 });
+        const key = String(r.app_id);
+        if (!gameMap.has(key)) {
+          gameMap.set(key, { appId: key, name: r.name, count: 1 });
         } else {
-          gameMap.get(String(r.app_id)).count++;
+          gameMap.get(key).count++;
         }
       });
-
-      const gamesArr = Array.from(gameMap.values()).sort((a, b) => {
+      availableSteamGames = Array.from(gameMap.values()).sort((a, b) => {
         if (b.count !== a.count) return b.count - a.count;
-        return a.name.localeCompare(b.name);
+        return a.name.localeCompare(b.name, 'es');
       });
 
-      steamGameSelect.innerHTML = '';
-      if (gamesArr.length === 0) {
-        steamGameSelect.innerHTML = '<option value="">Sin juegos escaneados aún</option>';
-      } else {
-        gamesArr.forEach(g => {
-          const opt = document.createElement('option');
-          opt.value = g.appId;
-          opt.textContent = g.count > 1 ? `${g.name} (${g.count})` : g.name;
-          steamGameSelect.appendChild(opt);
-        });
-        if (preferredSteamAppId && gameMap.has(String(preferredSteamAppId))) {
-          steamGameSelect.value = String(preferredSteamAppId);
-        }
-      }
-
-      // Países combinados (LoL + Steam)
+      // Países combinados (orden alfabético)
       const countrySet = new Set();
       (playersRes.data || []).forEach(r => {
         const prof = r.gk_profiles;
@@ -1412,195 +1669,376 @@
         const prof = r.gk_profiles;
         if (r.is_public && prof && (includeReferences || !prof.is_reference) && prof.country) countrySet.add(prof.country);
       });
+      availableCountries = [...countrySet].sort((a, b) => a.localeCompare(b, 'es'));
+    }
 
-      const countries = [...countrySet].sort((a, b) => a.localeCompare(b));
-      scopeSelect.innerHTML = '<option value="GLOBAL">Global</option>';
-      countries.forEach(c => {
+    function syncAllFilterDropdowns() {
+      const platSel = document.getElementById('filter-platform');
+      const gameSel = document.getElementById('filter-game');
+      const metricSel = document.getElementById('filter-metric');
+      const champWrap = document.getElementById('filter-champ-wrapper');
+      const champSel = document.getElementById('filter-champion');
+      const scopeSel = document.getElementById('filter-scope');
+      const scopeLabel = document.getElementById('filter-scope-label');
+      const grid = document.getElementById('filters-grid');
+
+      platSel.value = currentPlatform;
+
+      // 2. VIDEOJUEGO según plataforma
+      gameSel.innerHTML = '';
+      if (currentPlatform === 'steam') {
+        const optAll = document.createElement('option');
+        optAll.value = 'ALL';
+        optAll.textContent = 'Todos los videojuegos (General)';
+        gameSel.appendChild(optAll);
+
+        availableSteamGames.forEach(g => {
+          const opt = document.createElement('option');
+          opt.value = g.appId;
+          opt.textContent = g.count > 1 ? `${g.name} (${g.count})` : g.name;
+          gameSel.appendChild(opt);
+        });
+
+        const validGameIds = new Set(['ALL', ...availableSteamGames.map(g => g.appId)]);
+        if (!validGameIds.has(currentGame)) currentGame = 'ALL';
+        gameSel.value = currentGame;
+      } else {
+        const optLol = document.createElement('option');
+        optLol.value = 'lol';
+        optLol.textContent = 'League of Legends';
+        gameSel.appendChild(optLol);
+        currentGame = 'lol';
+        gameSel.value = 'lol';
+      }
+
+      // 3. RANKING según plataforma + videojuego
+      metricSel.innerHTML = '';
+      let metricOptions = [];
+      if (currentPlatform === 'steam' && currentGame === 'ALL') {
+        metricOptions = [
+          { value: 'platinos', label: 'Juegos al 100%' },
+          { value: 'logros_totales', label: 'Logros totales' },
+          { value: 'horas_totales', label: 'Horas totales' }
+        ];
+      } else if (currentPlatform === 'steam') {
+        metricOptions = [
+          { value: 'pct_logros', label: '% de Logros' },
+          { value: 'horas_juego', label: 'Horas jugadas' }
+        ];
+      } else {
+        metricOptions = [
+          { value: 'maestria', label: 'Maestría por Campeón' },
+          { value: 'nivel', label: 'Nivel de Invocador' }
+        ];
+      }
+
+      metricOptions.forEach(o => {
         const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        scopeSelect.appendChild(opt);
+        opt.value = o.value;
+        opt.textContent = o.label;
+        metricSel.appendChild(opt);
       });
-      scopeSelect.value = (preferredScope && countries.includes(preferredScope)) ? preferredScope : 'GLOBAL';
-    }
+      if (!metricOptions.some(o => o.value === currentMetric)) {
+        currentMetric = metricOptions[0].value;
+      }
+      metricSel.value = currentMetric;
 
-    // 8. SELECTORES Y RENDERIZADO DE RANKINGS
-    function setRankingPlatform(platform, shouldRender = true) {
-      currentPlatform = platform;
-      const btnS = document.getElementById('plat-btn-steam');
-      const btnL = document.getElementById('plat-btn-lol');
-      const ctrlS = document.getElementById('controls-steam');
-      const ctrlL = document.getElementById('controls-lol');
+      // 4. CAMPEÓN (solo Riot -> LoL -> Maestría)
+      const showChamp = currentPlatform === 'riot' && currentMetric === 'maestria';
+      champWrap.classList.toggle('hidden', !showChamp);
+      scopeLabel.textContent = showChamp ? '5. Alcance' : '4. Alcance';
+      grid.className = showChamp
+        ? 'grid grid-cols-1 md:grid-cols-5 gap-3'
+        : 'grid grid-cols-1 md:grid-cols-4 gap-3';
 
-      if (platform === 'steam') {
-        btnS.className = 'py-2 rounded-lg text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-all';
-        btnL.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white border border-transparent transition-all';
-        ctrlS.classList.remove('hidden');
-        ctrlL.classList.add('hidden');
+      champSel.innerHTML = '';
+      if (availableLolChamps.length === 0) {
+        champSel.innerHTML = '<option value="">Sin campeones aún</option>';
+        currentChampion = '';
       } else {
-        btnL.className = 'py-2 rounded-lg text-xs font-extrabold bg-amber-400/20 text-amber-300 border border-amber-500/40 transition-all';
-        btnS.className = 'py-2 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white border border-transparent transition-all';
-        ctrlL.classList.remove('hidden');
-        ctrlS.classList.add('hidden');
+        availableLolChamps.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          champSel.appendChild(opt);
+        });
+        if (!currentChampion || !availableLolChamps.includes(currentChampion)) {
+          currentChampion = (activeRiotPlayer?.main_champ && availableLolChamps.includes(activeRiotPlayer.main_champ))
+            ? activeRiotPlayer.main_champ
+            : availableLolChamps[0];
+        }
+        champSel.value = currentChampion;
       }
 
-      if (shouldRender) renderLeaderboard();
-    }
+      // 4/5. ALCANCE
+      scopeSel.innerHTML = '';
+      const optGlobal = document.createElement('option');
+      optGlobal.value = 'GLOBAL';
+      optGlobal.textContent = 'Global';
+      scopeSel.appendChild(optGlobal);
 
-    function setSteamMode(mode, shouldRender = true) {
-      currentSteamMode = mode;
-      const btnP = document.getElementById('steam-mode-platinos');
-      const btnJ = document.getElementById('steam-mode-juego');
-      const gameWrap = document.getElementById('steam-game-filter-wrapper');
+      const optFriends = document.createElement('option');
+      optFriends.value = 'FRIENDS';
+      optFriends.textContent = activeProfile ? `Amigos (${myFriendIds.size})` : 'Amigos (requiere sesión)';
+      scopeSel.appendChild(optFriends);
 
-      if (mode === 'platinos') {
-        btnP.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-sky-300 transition-all';
-        btnJ.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
-        gameWrap.classList.add('hidden');
-      } else {
-        btnJ.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-sky-300 transition-all';
-        btnP.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
-        gameWrap.classList.remove('hidden');
+      if (availableCountries.length > 0) {
+        const grp = document.createElement('optgroup');
+        grp.label = 'Por País';
+        availableCountries.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          grp.appendChild(opt);
+        });
+        scopeSel.appendChild(grp);
       }
 
-      if (shouldRender) renderLeaderboard();
+      const validScopes = new Set(['GLOBAL', 'FRIENDS', ...availableCountries]);
+      if (!validScopes.has(currentScope)) currentScope = 'GLOBAL';
+      scopeSel.value = currentScope;
+
+      updateFilterSummaryTexts();
     }
 
-    function setSteamGameSort(sortBy) {
-      currentSteamGameSort = sortBy;
-      const btnLog = document.getElementById('steam-subsort-logros');
-      const btnHrs = document.getElementById('steam-subsort-horas');
-
-      if (sortBy === 'logros') {
-        btnLog.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300 transition-all';
-        btnHrs.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
-      } else {
-        btnHrs.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300 transition-all';
-        btnLog.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
+    function updateFilterSummaryTexts() {
+      const platLabel = currentPlatform === 'steam' ? 'Steam' : 'Riot Games';
+      let gameLabel = 'Todos';
+      if (currentPlatform === 'riot') {
+        gameLabel = 'League of Legends';
+      } else if (currentGame !== 'ALL') {
+        const found = availableSteamGames.find(g => g.appId === currentGame);
+        gameLabel = found ? found.name : 'Juego';
       }
 
-      renderLeaderboard();
+      const metricLabels = {
+        platinos: 'Juegos al 100%',
+        logros_totales: 'Logros totales',
+        horas_totales: 'Horas totales',
+        pct_logros: '% de Logros',
+        horas_juego: 'Horas jugadas',
+        maestria: currentChampion ? `Maestría (${currentChampion})` : 'Maestría',
+        nivel: 'Nivel de Invocador'
+      };
+      const metricLabel = metricLabels[currentMetric] || '';
+      const scopeLabel = currentScope === 'GLOBAL' ? 'Global' : (currentScope === 'FRIENDS' ? 'Amigos' : currentScope);
+
+      document.getElementById('ranking-context-subtitle').textContent = `${platLabel} • ${gameLabel} • ${metricLabel} • ${scopeLabel}`;
+      document.getElementById('mobile-filter-summary').textContent = `${platLabel} · ${gameLabel} · ${metricLabel} · ${scopeLabel}`;
     }
 
-    function setLolMode(mode, shouldRender = true) {
-      currentLolMode = mode;
-      const btnM = document.getElementById('rank-mode-maestria');
-      const btnN = document.getElementById('rank-mode-nivel');
-      const champWrapper = document.getElementById('champ-filter-wrapper');
+    async function onPlatformChange(val) {
+      currentPlatform = val;
+      currentGame = val === 'steam' ? 'ALL' : 'lol';
+      currentMetric = val === 'steam' ? 'platinos' : 'maestria';
+      syncAllFilterDropdowns();
+      await renderLeaderboard();
+    }
 
-      if (mode === 'maestria') {
-        btnM.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
-        btnN.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
-        champWrapper.classList.remove('hidden');
+    async function onGameChange(val) {
+      currentGame = val;
+      if (currentPlatform === 'steam') {
+        currentMetric = val === 'ALL' ? 'platinos' : 'pct_logros';
       } else {
-        btnN.className = 'py-1.5 rounded-lg text-[11px] font-extrabold bg-slate-800 text-amber-400 transition-all';
-        btnM.className = 'py-1.5 rounded-lg text-[11px] font-extrabold text-slate-400 hover:text-white transition-all';
-        champWrapper.classList.add('hidden');
+        currentMetric = 'maestria';
       }
+      syncAllFilterDropdowns();
+      await renderLeaderboard();
+    }
 
-      if (shouldRender) renderLeaderboard();
+    async function onMetricChange(val) {
+      currentMetric = val;
+      syncAllFilterDropdowns();
+      await renderLeaderboard();
+    }
+
+    async function onChampionChange(val) {
+      currentChampion = val;
+      updateFilterSummaryTexts();
+      await renderLeaderboard();
+    }
+
+    async function onScopeChange(val) {
+      currentScope = val;
+      updateFilterSummaryTexts();
+      await renderLeaderboard();
+    }
+
+    async function handleReferenceToggle() {
+      includeReferences = document.getElementById('toggle-references').checked;
+      await loadFilterOptions();
+      syncAllFilterDropdowns();
+      await renderLeaderboard();
+    }
+
+    function passesScopeFilter(prof) {
+      if (!prof) return false;
+      if (!includeReferences && prof.is_reference) return false;
+      if (currentScope === 'GLOBAL') return true;
+      if (currentScope === 'FRIENDS') {
+        if (!activeProfile) return false;
+        return prof.id === activeProfile.id || myFriendIds.has(prof.id);
+      }
+      return prof.country === currentScope;
+    }
+
+    function rankBadgeMarkup(idx) {
+      if (idx === 0) return '<span class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black text-xs flex items-center justify-center shadow">#1</span>';
+      if (idx === 1) return '<span class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-slate-200 to-slate-400 text-slate-950 font-black text-xs flex items-center justify-center">#2</span>';
+      if (idx === 2) return '<span class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-orange-400 to-amber-700 text-slate-950 font-black text-xs flex items-center justify-center">#3</span>';
+      return `<span class="w-8 h-8 shrink-0 rounded-full bg-slate-800 text-slate-400 font-black text-xs flex items-center justify-center">#${idx + 1}</span>`;
+    }
+
+    function buildLeaderboardRow({ idx, prof, avatar, subtitle, rightTop, rightBottom }) {
+      const isMe = activeProfile && activeProfile.id === prof.id;
+      const isFriend = activeProfile && myFriendIds.has(prof.id);
+      const borderClass = idx === 0
+        ? 'border-amber-400/60 bg-amber-400/[0.04]'
+        : isMe
+          ? 'border-sky-400/50 bg-sky-400/[0.04]'
+          : 'border-slate-800 bg-slate-900/90';
+
+      const meTag = isMe ? '<span class="ml-1.5 text-[10px] font-extrabold text-sky-400">(Tú)</span>' : '';
+      const friendTag = isFriend ? '<span class="ml-1.5 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Amigo</span>' : '';
+      const refTag = prof.is_reference ? '<span class="ml-1.5 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
+
+      return `
+        <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl hover:bg-slate-800/80 border ${borderClass} flex items-center justify-between gap-3 transition-all">
+          <div class="flex items-center gap-3 min-w-0">
+            ${rankBadgeMarkup(idx)}
+            <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
+            <div class="min-w-0">
+              <div class="font-extrabold text-white text-sm truncate flex items-center flex-wrap">${esc(prof.username)}${meTag}${friendTag}${refTag}</div>
+              <div class="text-[11px] text-slate-400 truncate mt-0.5">${subtitle}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0 pl-2">
+            ${rightTop}
+            ${rightBottom}
+          </div>
+        </button>`;
     }
 
     async function renderLeaderboard() {
       const container = document.getElementById('leaderboard-list');
       const countBadge = document.getElementById('ranking-count-badge');
-      const scope = document.getElementById('leaderboard-scope').value;
+      const mobileApplyBtn = document.getElementById('mobile-apply-btn');
+      const noteBox = document.getElementById('ranking-banner-note');
 
-      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Cargando...</p>';
+      noteBox.classList.add('hidden');
+      container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Cargando ranking...</p>';
 
-      // ================= STEAM RANKINGS =================
-      if (currentPlatform === 'steam') {
-        if (currentSteamMode === 'platinos') {
-          const { data: rows, error } = await db
-            .from('gk_steam_accounts')
-            .select('*, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference)')
-            .eq('is_public', true);
+      const updateCount = (n) => {
+        const txt = `${n} ${n === 1 ? 'jugador' : 'jugadores'}`;
+        countBadge.textContent = txt;
+        if (mobileApplyBtn) mobileApplyBtn.textContent = `Aplicar y ver ${txt}`;
+      };
 
-          if (error || !rows) {
-            countBadge.textContent = '0 jugadores';
-            container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking de Steam.</p>';
-            return;
-          }
+      // Caso especial: filtro Amigos sin sesión
+      if (currentScope === 'FRIENDS' && !activeProfile) {
+        updateCount(0);
+        container.innerHTML = `
+          <div class="p-6 rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 text-center">
+            <p class="text-xs font-bold text-white mb-1">Ranking exclusivo de Amigos</p>
+            <p class="text-[11px] text-slate-400 mb-3">Inicia sesión con Discord y síguete mutuamente con tus amigos para competir entre ustedes.</p>
+            <button onclick="loginWithDiscord()" class="px-4 py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-extrabold">Entrar con Discord</button>
+          </div>`;
+        return;
+      }
 
-          const filtered = rows
-            .filter(r => {
-              const prof = r.gk_profiles;
-              if (!prof) return false;
-              if (!includeReferences && prof.is_reference) return false;
-              if (scope !== 'GLOBAL' && prof.country !== scope) return false;
-              return true;
-            })
-            .sort((a, b) => {
+      if (currentScope === 'FRIENDS' && activeProfile && myFriendIds.size === 0) {
+        noteBox.innerHTML = `
+          <span>Aún no tienes amigos mutuos. Entra al perfil de un jugador desde <b>Global</b> y síganse mutuamente para que aparezca aquí.</span>`;
+        noteBox.classList.remove('hidden');
+      }
+
+      // ================= STEAM: GENERAL (TODOS LOS VIDEOJUEGOS) =================
+      if (currentPlatform === 'steam' && currentGame === 'ALL') {
+        const { data: rows, error } = await db
+          .from('gk_steam_accounts')
+          .select('*, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference)')
+          .eq('is_public', true);
+
+        if (error || !rows) {
+          updateCount(0);
+          container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking de Steam.</p>';
+          return;
+        }
+
+        const filtered = rows
+          .filter(r => passesScopeFilter(r.gk_profiles))
+          .sort((a, b) => {
+            if (currentMetric === 'logros_totales') {
+              if ((b.total_achievements || 0) !== (a.total_achievements || 0)) return (b.total_achievements || 0) - (a.total_achievements || 0);
               if (b.perfect_games_count !== a.perfect_games_count) return b.perfect_games_count - a.perfect_games_count;
-              if (b.total_achievements !== a.total_achievements) return b.total_achievements - a.total_achievements;
               return (b.total_playtime_minutes || 0) - (a.total_playtime_minutes || 0);
-            });
+            }
+            if (currentMetric === 'horas_totales') {
+              if ((b.total_playtime_minutes || 0) !== (a.total_playtime_minutes || 0)) return (b.total_playtime_minutes || 0) - (a.total_playtime_minutes || 0);
+              if (b.perfect_games_count !== a.perfect_games_count) return b.perfect_games_count - a.perfect_games_count;
+              return (b.total_achievements || 0) - (a.total_achievements || 0);
+            }
+            // Default: Juegos al 100%
+            if (b.perfect_games_count !== a.perfect_games_count) return b.perfect_games_count - a.perfect_games_count;
+            if ((b.total_achievements || 0) !== (a.total_achievements || 0)) return (b.total_achievements || 0) - (a.total_achievements || 0);
+            return (b.total_playtime_minutes || 0) - (a.total_playtime_minutes || 0);
+          });
 
-          if (filtered.length === 0) {
-            countBadge.textContent = '0 jugadores';
-            container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay cuentas públicas de Steam en este filtro.</p>';
-            return;
+        updateCount(filtered.length);
+        if (filtered.length === 0) {
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no hay cuentas públicas de Steam en este filtro.</p>';
+          return;
+        }
+
+        container.innerHTML = filtered.map((s, i) => {
+          const prof = s.gk_profiles;
+          const avatar = prof.avatar_url || s.avatar_url || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+          let rightTop = '';
+          let rightBottom = '';
+
+          if (currentMetric === 'logros_totales') {
+            rightTop = `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${(s.total_achievements || 0).toLocaleString('es-CL')}</div>`;
+            rightBottom = `<div class="text-[9px] font-bold uppercase text-slate-400">${s.perfect_games_count} al 100%</div>`;
+          } else if (currentMetric === 'horas_totales') {
+            rightTop = `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-sky-300'}">${formatHours(s.total_playtime_minutes)}</div>`;
+            rightBottom = `<div class="text-[9px] font-bold uppercase text-slate-400">${s.perfect_games_count} al 100%</div>`;
+          } else {
+            rightTop = `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${s.perfect_games_count} <span class="text-xs font-bold text-amber-300">al 100%</span></div>`;
+            rightBottom = `<div class="text-[9px] font-bold uppercase text-slate-400">${(s.total_achievements || 0).toLocaleString('es-CL')} logros</div>`;
           }
 
-          countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
-          container.innerHTML = filtered.map((s, i) => {
-            const prof = s.gk_profiles;
-            const isMe = activeProfile && activeProfile.id === prof.id;
-            const avatar = prof.avatar_url || s.avatar_url || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
-            const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
-            return `
-              <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-sky-400/60' : 'border-slate-800'} flex items-center justify-between transition-all">
-                <div class="flex items-center gap-3 min-w-0">
-                  <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-                  <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
-                  <div class="min-w-0">
-                    <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-sky-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
-                    <div class="text-[11px] text-slate-400 truncate">${esc(prof.country)} • ${formatHours(s.total_playtime_minutes)}</div>
-                  </div>
-                </div>
-                <div class="text-right shrink-0 pl-2">
-                  <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${s.perfect_games_count} <span class="text-xs font-bold text-amber-300">al 100%</span></div>
-                  <div class="text-[9px] font-bold uppercase text-slate-400">${(s.total_achievements || 0).toLocaleString('es-CL')} logros</div>
-                </div>
-              </button>`;
-          }).join('');
-          return;
-        }
+          return buildLeaderboardRow({
+            idx: i,
+            prof,
+            avatar,
+            subtitle: `${esc(prof.country)} • ${formatHours(s.total_playtime_minutes)} • ${s.total_games || 0} juegos`,
+            rightTop,
+            rightBottom
+          });
+        }).join('');
+        return;
+      }
 
-        // STEAM POR JUEGO (% LOGROS vs HORAS)
-        const selectedAppId = document.getElementById('leaderboard-steam-game').value;
-        if (!selectedAppId) {
-          countBadge.textContent = '0 jugadores';
-          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Conecta tu cuenta de Steam para ver rankings por juego.</p>';
-          return;
-        }
-
+      // ================= STEAM: POR VIDEOJUEGO =================
+      if (currentPlatform === 'steam') {
         const { data: rows, error } = await db
           .from('gk_steam_games')
           .select('*, gk_steam_accounts(is_public, avatar_url, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference))')
-          .eq('app_id', parseInt(selectedAppId, 10));
+          .eq('app_id', parseInt(currentGame, 10));
 
         if (error || !rows) {
-          countBadge.textContent = '0 jugadores';
-          container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking del juego.</p>';
+          updateCount(0);
+          container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking del videojuego.</p>';
           return;
         }
 
-        const filtered = rows.filter(r => {
-          const acc = r.gk_steam_accounts;
-          const prof = acc?.gk_profiles;
-          if (!acc?.is_public || !prof) return false;
-          if (!includeReferences && prof.is_reference) return false;
-          if (scope !== 'GLOBAL' && prof.country !== scope) return false;
-          return true;
-        });
+        const filtered = rows.filter(r => r.gk_steam_accounts?.is_public && passesScopeFilter(r.gk_steam_accounts?.gk_profiles));
 
         filtered.sort((a, b) => {
-          if (currentSteamGameSort === 'horas') {
+          if (currentMetric === 'horas_juego') {
             if (b.playtime_minutes !== a.playtime_minutes) return b.playtime_minutes - a.playtime_minutes;
             return Number(b.completion_pct) - Number(a.completion_pct);
           }
-          // Orden por % de Logros (desempate en 100%: quien completó primero)
           const aHas = a.has_achievements && a.achievements_total > 0 ? 1 : 0;
           const bHas = b.has_achievements && b.achievements_total > 0 ? 1 : 0;
           if (bHas !== aHas) return bHas - aHas;
@@ -1617,189 +2055,167 @@
           return b.playtime_minutes - a.playtime_minutes;
         });
 
+        updateCount(filtered.length);
         if (filtered.length === 0) {
-          countBadge.textContent = '0 jugadores';
-          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Ningún jugador en este filtro tiene este juego en su Top 50.</p>';
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Ningún jugador en este filtro tiene este juego en su Top 50.</p>';
           return;
         }
 
-        countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
         container.innerHTML = filtered.map((g, i) => {
           const acc = g.gk_steam_accounts;
           const prof = acc.gk_profiles;
-          const isMe = activeProfile && activeProfile.id === prof.id;
           const avatar = prof.avatar_url || acc.avatar_url || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
-          const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
-
           const hasAch = g.has_achievements && g.achievements_total > 0;
           const pctLabel = hasAch ? `${Math.round(Number(g.completion_pct))}%` : 'S/L';
 
-          const rightTop = currentSteamGameSort === 'horas'
+          const rightTop = currentMetric === 'horas_juego'
             ? `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${formatHours(g.playtime_minutes)}</div>`
             : `<div class="text-lg font-black ${g.is_perfect ? 'text-amber-400' : 'text-sky-300'}">${pctLabel}</div>`;
 
-          const rightBottom = currentSteamGameSort === 'horas'
+          const rightBottom = currentMetric === 'horas_juego'
             ? `<div class="text-[9px] font-bold uppercase ${g.is_perfect ? 'text-amber-300' : 'text-slate-400'}">${hasAch ? pctLabel + ' logros' : 'Sin logros'}</div>`
             : `<div class="text-[9px] font-bold uppercase text-slate-400">${hasAch ? g.achievements_unlocked + '/' + g.achievements_total + ' logros' : 'Sin logros'}</div>`;
 
-          const leftSub = currentSteamGameSort === 'horas'
+          const subtitle = currentMetric === 'horas_juego'
             ? `${esc(prof.country)}${g.is_perfect && g.completed_at ? ' • 100% el ' + formatShortDate(g.completed_at) : ''}`
-            : `${esc(prof.country)} • ${formatHours(g.playtime_minutes)}${g.is_perfect && g.completed_at ? ' • ' + formatShortDate(g.completed_at) : ''}`;
+            : `${esc(prof.country)} • ${formatHours(g.playtime_minutes)}${g.is_perfect && g.completed_at ? ' • 100% el ' + formatShortDate(g.completed_at) : ''}`;
 
-          return `
-            <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-sky-400/60' : 'border-slate-800'} flex items-center justify-between transition-all">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-                <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
-                <div class="min-w-0">
-                  <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-sky-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${leftSub}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0 pl-2">
-                ${rightTop}
-                ${rightBottom}
-              </div>
-            </button>`;
+          return buildLeaderboardRow({ idx: i, prof, avatar, subtitle, rightTop, rightBottom });
         }).join('');
         return;
       }
 
-      // ================= LOL RANKINGS =================
-      if (currentLolMode === 'nivel') {
+      // ================= RIOT GAMES: LOL NIVEL DE INVOCADOR =================
+      if (currentMetric === 'nivel') {
         const { data: rows, error } = await db
           .from('gk_players')
           .select('*, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference)')
           .order('summoner_level', { ascending: false });
 
         if (error || !rows) {
-          countBadge.textContent = '0 jugadores';
-          container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking.</p>';
+          updateCount(0);
+          container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking de LoL.</p>';
           return;
         }
 
-        const filtered = rows.filter(r => {
-          const prof = r.gk_profiles;
-          if (!prof) return false;
-          if (!includeReferences && prof.is_reference) return false;
-          if (scope !== 'GLOBAL' && prof.country !== scope) return false;
-          return true;
-        });
-
+        const filtered = rows.filter(r => passesScopeFilter(r.gk_profiles));
+        updateCount(filtered.length);
         if (filtered.length === 0) {
-          countBadge.textContent = '0 jugadores';
-          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay jugadores registrados para este filtro.</p>';
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no hay jugadores registrados para este filtro.</p>';
           return;
         }
 
-        countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
         container.innerHTML = filtered.map((p, i) => {
           const prof = p.gk_profiles;
-          const isMe = activeProfile && activeProfile.id === prof.id;
-          const avatar = prof.avatar_url || p.avatar;
-          const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
-          return `
-            <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-                <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
-                <div class="min-w-0">
-                  <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${esc(prof.country)}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0 pl-2">
-                <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${(p.summoner_level || 0).toLocaleString('es-CL')}</div>
-                <div class="text-[9px] font-bold uppercase text-slate-400">Nivel</div>
-              </div>
-            </button>`;
+          const avatar = prof.avatar_url || p.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
+          return buildLeaderboardRow({
+            idx: i,
+            prof,
+            avatar,
+            subtitle: `${esc(prof.country)} • Main: ${esc(p.main_champ || '--')}`,
+            rightTop: `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${(p.summoner_level || 0).toLocaleString('es-CL')}</div>`,
+            rightBottom: '<div class="text-[9px] font-bold uppercase text-slate-400">Nivel</div>'
+          });
         }).join('');
         return;
       }
 
-      // LOL MAESTRÍA POR CAMPEÓN
-      const selectedChamp = document.getElementById('leaderboard-champ').value;
-      if (!selectedChamp) {
-        countBadge.textContent = '0 jugadores';
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">Aún no hay jugadores registrados con maestría.</p>';
+      // ================= RIOT GAMES: LOL MAESTRÍA POR CAMPEÓN =================
+      if (!currentChampion) {
+        updateCount(0);
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-8">Aún no hay jugadores registrados con maestría.</p>';
         return;
       }
 
       const { data: rows, error } = await db
         .from('gk_masteries')
         .select('riot_id, champion_name, champion_level, champion_points, gk_players(name, tag, avatar, gk_profiles(id, username, country, avatar_url, is_claimed, is_reference))')
-        .eq('champion_name', selectedChamp)
+        .eq('champion_name', currentChampion)
         .order('champion_points', { ascending: false });
 
       if (error || !rows) {
-        countBadge.textContent = '0 jugadores';
-        container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking.</p>';
+        updateCount(0);
+        container.innerHTML = '<p class="text-xs text-rose-400 text-center py-6">Error cargando el ranking de campeones.</p>';
         return;
       }
 
-      const filtered = rows.filter(r => {
-        const prof = r.gk_players?.gk_profiles;
-        if (!prof) return false;
-        if (!includeReferences && prof.is_reference) return false;
-        if (scope !== 'GLOBAL' && prof.country !== scope) return false;
-        return true;
-      });
-
+      const filtered = rows.filter(r => passesScopeFilter(r.gk_players?.gk_profiles));
+      updateCount(filtered.length);
       if (filtered.length === 0) {
-        countBadge.textContent = '0 jugadores';
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Ningún jugador en este filtro tiene a ${esc(selectedChamp)} en su Top 20.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Ningún jugador en este filtro tiene a ${esc(currentChampion)} en su Top 20.</p>`;
         return;
       }
 
-      countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'jugador' : 'jugadores'}`;
       container.innerHTML = filtered.map((m, i) => {
         const p = m.gk_players;
         const prof = p.gk_profiles;
         const avatar = prof.avatar_url || p.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
-        const isMe = activeProfile && activeProfile.id === prof.id;
-        const refTag = prof.is_reference ? '<span class="ml-1 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Ref</span>' : '';
-
-        return `
-          <button onclick="openPlayerProfile('${esc(prof.id)}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${i === 0 ? 'border-amber-400/60' : isMe ? 'border-teal-400/50' : 'border-slate-800'} flex items-center justify-between transition-all">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-8 h-8 shrink-0 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-400'} font-black text-xs flex items-center justify-center">#${i + 1}</span>
-              <img src="${esc(avatar)}" class="w-10 h-10 shrink-0 rounded-full object-cover border border-slate-700" />
-              <div class="min-w-0">
-                <div class="font-extrabold text-white text-sm truncate flex items-center">${esc(prof.username)} ${isMe ? '<span class="ml-1 text-[10px] text-teal-400 font-bold">(Tú)</span>' : ''}${refTag}</div>
-                <div class="text-[11px] text-amber-300/90 truncate">Maestría ${m.champion_level} • ${esc(prof.country)}</div>
-              </div>
-            </div>
-            <div class="text-right shrink-0 pl-2">
-              <div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${(m.champion_points || 0).toLocaleString('es-CL')}</div>
-              <div class="text-[9px] font-bold uppercase text-slate-400">Pts Maestría</div>
-            </div>
-          </button>`;
+        return buildLeaderboardRow({
+          idx: i,
+          prof,
+          avatar,
+          subtitle: `Maestría ${m.champion_level} • ${esc(prof.country)}`,
+          rightTop: `<div class="text-lg font-black ${i === 0 ? 'text-amber-400' : 'text-white'}">${(m.champion_points || 0).toLocaleString('es-CL')}</div>`,
+          rightBottom: '<div class="text-[9px] font-bold uppercase text-slate-400">Pts Maestría</div>'
+        });
       }).join('');
     }
 
     async function jumpToSteamGameRanking(appId) {
-      await loadFilterOptions(
-        document.getElementById('leaderboard-champ').value,
-        String(appId),
-        document.getElementById('leaderboard-scope').value
-      );
+      await loadFilterOptions();
       currentPlatform = 'steam';
-      currentSteamMode = 'juego';
-      setRankingPlatform('steam', false);
-      setSteamMode('juego', false);
-      document.getElementById('leaderboard-steam-game').value = String(appId);
+      currentGame = String(appId);
+      currentMetric = 'pct_logros';
+      syncAllFilterDropdowns();
       switchTab('ranking', false);
       await renderLeaderboard();
     }
 
-    // 9. PERFIL UNIFICADO (STEAM + LOL)
+    // 9. PERFIL UNIFICADO (STEAM + RIOT + SOCIAL)
+    function setProfileSection(val) {
+      const grid = document.getElementById('profile-sections-grid');
+      const secSteam = document.getElementById('profile-section-steam');
+      const secRiot = document.getElementById('profile-section-riot');
+
+      if (val === 'all') {
+        grid.className = 'p-5 md:p-7 pt-4 grid grid-cols-1 lg:grid-cols-2 gap-6';
+        secSteam.classList.remove('hidden');
+        secRiot.classList.remove('hidden');
+      } else if (val === 'steam') {
+        grid.className = 'p-5 md:p-7 pt-4 grid grid-cols-1 gap-6';
+        secSteam.classList.remove('hidden');
+        secRiot.classList.add('hidden');
+      } else {
+        grid.className = 'p-5 md:p-7 pt-4 grid grid-cols-1 gap-6';
+        secSteam.classList.add('hidden');
+        secRiot.classList.remove('hidden');
+      }
+    }
+
+    function onProfileSteamListModeChange(mode) {
+      profileSteamListMode = mode;
+      showAllSteamGames = false;
+      renderProfileSteamGamesList();
+    }
+
     function renderProfileSteamGamesList() {
       const listEl = document.getElementById('profile-steam-games-list');
       const toggleBtn = document.getElementById('profile-steam-toggle-all');
-      const games = profileSteamGamesCache;
+      const titleEl = document.getElementById('profile-steam-games-title');
+
+      const perfectGames = profileAllSteamGames
+        .filter(g => g.is_perfect)
+        .sort((a, b) => b.playtime_minutes - a.playtime_minutes);
+
+      const games = profileSteamListMode === 'perfect' ? perfectGames : profileAllSteamGames;
+      titleEl.textContent = profileSteamListMode === 'perfect'
+        ? `Juegos completados al 100% (${perfectGames.length})`
+        : `Juegos escaneados (${profileAllSteamGames.length})`;
 
       if (!games || games.length === 0) {
-        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-2">Sin juegos escaneados todavía.</p>';
+        listEl.innerHTML = profileSteamListMode === 'perfect'
+          ? '<p class="text-xs text-slate-500 text-center py-4">Sin juegos al 100% detectados aún. Cambia a "Todos escaneados" para ver el progreso.</p>'
+          : '<p class="text-xs text-slate-500 text-center py-4">Sin juegos escaneados todavía.</p>';
         toggleBtn.classList.add('hidden');
         return;
       }
@@ -1811,7 +2227,7 @@
         const hasAch = g.has_achievements && g.achievements_total > 0;
         const pct = Math.round(Number(g.completion_pct || 0));
         return `
-          <button onclick="jumpToSteamGameRanking(${g.app_id})" class="w-full text-left relative rounded-xl overflow-hidden border ${g.is_perfect ? 'border-amber-400/50' : 'border-slate-800'} bg-slate-900 hover:border-sky-400/60 transition-all group">
+          <button onclick="jumpToSteamGameRanking(${Number(g.app_id)})" class="w-full text-left relative rounded-xl overflow-hidden border ${g.is_perfect ? 'border-amber-400/50' : 'border-slate-800'} bg-slate-900 hover:border-sky-400/60 transition-all group">
             <img src="${steamHeaderUrl(g.app_id)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-30 group-hover:opacity-40 transition-opacity" />
             <div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-950/60"></div>
             <div class="relative z-10 px-3.5 py-2.5 flex items-center justify-between gap-2">
@@ -1844,6 +2260,45 @@
       renderProfileSteamGamesList();
     }
 
+    function renderProfileHeaderActions(profile, isOwnProfile) {
+      const box = document.getElementById('profile-header-actions');
+      box.innerHTML = '';
+
+      if (isOwnProfile) {
+        const steamBtn = activeSteamAccount
+          ? `<button onclick="refreshSteamUser(false)" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/35 text-xs font-extrabold transition-all">↻ Sincronizar Steam</button>`
+          : `<button onclick="connectSteam()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition-all">+ Conectar Steam</button>`;
+        const lolBtn = activeRiotPlayer
+          ? `<button onclick="refreshActiveLol()" class="px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-500/35 text-xs font-extrabold transition-all">↻ Sincronizar LoL</button>`
+          : `<button onclick="openRiotModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-all">+ Conectar LoL</button>`;
+        box.innerHTML = steamBtn + lolBtn;
+        return;
+      }
+
+      if (profile.is_reference) {
+        box.innerHTML = '<span class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-400">Perfil de referencia</span>';
+        return;
+      }
+
+      if (!activeProfile) {
+        box.innerHTML = `<button onclick="loginWithDiscord()" class="px-4 py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-extrabold transition-all">Entrar para seguir</button>`;
+        return;
+      }
+
+      const iFollow = myFollowingIds.has(profile.id);
+      const followsMe = myFollowerIds.has(profile.id);
+
+      if (iFollow && followsMe) {
+        box.innerHTML = `<button id="btn-social-follow" onclick="toggleFollowUser('${esc(profile.id)}')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-rose-500/20 text-emerald-300 hover:text-rose-300 border border-emerald-500/40 hover:border-rose-500/40 text-xs font-extrabold transition-all">Amigos ✓</button>`;
+      } else if (iFollow) {
+        box.innerHTML = `<button id="btn-social-follow" onclick="toggleFollowUser('${esc(profile.id)}')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-200 hover:text-rose-300 border border-slate-700 hover:border-rose-500/40 text-xs font-extrabold transition-all">Siguiendo</button>`;
+      } else if (followsMe) {
+        box.innerHTML = `<button id="btn-social-follow" onclick="toggleFollowUser('${esc(profile.id)}')" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition-all shadow-lg shadow-amber-400/20">Te sigue • Seguir también</button>`;
+      } else {
+        box.innerHTML = `<button id="btn-social-follow" onclick="toggleFollowUser('${esc(profile.id)}')" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition-all">+ Seguir</button>`;
+      }
+    }
+
     async function openPlayerProfile(profileId, shouldSwitchTab = true) {
       viewedProfileId = profileId;
       showAllSteamGames = false;
@@ -1864,14 +2319,18 @@
         return;
       }
 
-      const [lolRes, steamRes] = await Promise.all([
+      viewedProfileData = profile;
+      const isOwnProfile = activeProfile && activeProfile.id === profile.id;
+
+      const [lolRes, steamRes, socialData] = await Promise.all([
         db.from('gk_players').select('*').eq('profile_id', profile.id).maybeSingle(),
-        db.from('gk_steam_accounts').select('*').eq('profile_id', profile.id).maybeSingle()
+        db.from('gk_steam_accounts').select('*').eq('profile_id', profile.id).maybeSingle(),
+        loadProfileSocialData(profile.id)
       ]);
 
       const player = lolRes.data || null;
       const steamAcc = steamRes.data || null;
-      const isOwnProfile = activeProfile && activeProfile.id === profile.id;
+      viewedSocialLists = socialData;
 
       emptyBox.classList.add('hidden');
       contentBox.classList.remove('hidden');
@@ -1879,20 +2338,36 @@
       const avatar = profile.avatar_url || steamAcc?.avatar_url || player?.avatar || 'https://ddragon.leagueoflegends.com/cdn/14.1.1/img/profileicon/29.png';
       document.getElementById('profile-avatar').src = avatar;
       document.getElementById('profile-name').textContent = profile.username;
-
-      const refBadge = document.getElementById('profile-ref-badge');
-      refBadge.classList.toggle('hidden', !profile.is_reference);
+      document.getElementById('profile-ref-badge').classList.toggle('hidden', !profile.is_reference);
 
       const bioParts = [profile.country];
       if (steamAcc) bioParts.push(`Steam: ${steamAcc.persona_name}`);
       if (player) bioParts.push(`LoL: ${player.name}#${player.tag}`);
       document.getElementById('profile-bio').textContent = bioParts.join(' • ');
 
+      // Social counters & action button
+      document.getElementById('profile-social-stats').classList.toggle('hidden', Boolean(profile.is_reference));
+      document.getElementById('stat-friends-count').textContent = socialData.friends.length;
+      document.getElementById('stat-followers-count').textContent = socialData.followers.length;
+      document.getElementById('stat-following-count').textContent = socialData.following.length;
+      renderProfileHeaderActions(profile, isOwnProfile);
+
+      // KPIs globales iniciales
+      document.getElementById('kpi-global-perfect').textContent = (steamAcc && steamAcc.is_public) ? (steamAcc.perfect_games_count || 0) : '--';
+      document.getElementById('kpi-global-achievements').textContent = (steamAcc && steamAcc.is_public) ? (steamAcc.total_achievements || 0).toLocaleString('es-CL') : '--';
+      document.getElementById('kpi-global-hours').textContent = (steamAcc && steamAcc.is_public) ? formatHours(steamAcc.total_playtime_minutes) : '--';
+      document.getElementById('kpi-global-lol').textContent = player?.main_champ ? player.main_champ : '--';
+
+      // Reset vista de secciones
+      document.getElementById('profile-view-select').value = 'all';
+      setProfileSection('all');
+
       // --- BLOQUE STEAM ---
       const steamEmpty = document.getElementById('profile-steam-empty');
       const steamPriv = document.getElementById('profile-steam-private');
       const steamContent = document.getElementById('profile-steam-content');
       const steamRankBadge = document.getElementById('steam-kpi-perfect-rank');
+      const steamOwnActions = document.getElementById('profile-steam-own-actions');
       const btnLinkSteam = document.getElementById('profile-btn-link-steam');
       const btnResyncSteam = document.getElementById('profile-btn-resync-steam');
 
@@ -1903,21 +2378,20 @@
         steamPriv.classList.add('hidden');
         steamContent.classList.add('hidden');
         steamRankBadge.classList.add('hidden');
+        steamOwnActions.classList.add('hidden');
         btnLinkSteam.classList.toggle('hidden', !isOwnProfile);
       } else if (!steamAcc.is_public) {
         steamEmpty.classList.add('hidden');
         steamPriv.classList.remove('hidden');
         steamContent.classList.add('hidden');
         steamRankBadge.classList.add('hidden');
+        steamOwnActions.classList.add('hidden');
         btnResyncSteam.classList.toggle('hidden', !isOwnProfile);
       } else {
         steamEmpty.classList.add('hidden');
         steamPriv.classList.add('hidden');
         steamContent.classList.remove('hidden');
-
-        document.getElementById('steam-kpi-perfect').textContent = steamAcc.perfect_games_count || 0;
-        document.getElementById('steam-kpi-achievements').textContent = (steamAcc.total_achievements || 0).toLocaleString('es-CL');
-        document.getElementById('steam-kpi-hours').textContent = formatHours(steamAcc.total_playtime_minutes);
+        steamOwnActions.classList.toggle('hidden', !isOwnProfile);
 
         const { data: mySteamGames } = await db
           .from('gk_steam_games')
@@ -1925,20 +2399,18 @@
           .eq('steam_id', steamAcc.steam_id)
           .order('playtime_minutes', { ascending: false });
 
-        const allGames = mySteamGames || [];
-        const perfectGames = allGames
-          .filter(g => g.is_perfect)
-          .sort((a, b) => b.playtime_minutes - a.playtime_minutes);
+        profileAllSteamGames = mySteamGames || [];
+        const hasPerfect = profileAllSteamGames.some(g => g.is_perfect);
+        profileSteamListMode = hasPerfect ? 'perfect' : 'all';
+        document.getElementById('profile-steam-list-mode').value = profileSteamListMode;
 
-        if (perfectGames.length > 0) {
-          document.getElementById('profile-steam-games-title').textContent = `Juegos completados al 100% (${perfectGames.length})`;
-          profileSteamGamesCache = perfectGames;
-          fallbackBannerUrl = steamHeaderUrl(perfectGames[0].app_id);
-        } else {
-          document.getElementById('profile-steam-games-title').textContent = 'Más jugados en Steam';
-          profileSteamGamesCache = allGames.slice(0, 5);
-          if (allGames[0]) fallbackBannerUrl = steamHeaderUrl(allGames[0].app_id);
+        const firstPerfect = profileAllSteamGames.find(g => g.is_perfect);
+        if (firstPerfect) {
+          fallbackBannerUrl = steamHeaderUrl(firstPerfect.app_id);
+        } else if (profileAllSteamGames[0]) {
+          fallbackBannerUrl = steamHeaderUrl(profileAllSteamGames[0].app_id);
         }
+
         renderProfileSteamGamesList();
 
         // Ranking # Global / # País en Juegos al 100%
@@ -1971,22 +2443,29 @@
         }
       }
 
-      // --- BLOQUE LOL ---
+      // --- BLOQUE RIOT / LOL ---
       const banner = document.getElementById('profile-banner');
       const lolEmpty = document.getElementById('profile-lol-empty');
       const lolCard = document.getElementById('profile-lol-card');
+      const lolOwnActions = document.getElementById('profile-lol-own-actions');
+      const lolLvlPill = document.getElementById('profile-lol-level-pill');
       const btnLinkLol = document.getElementById('profile-btn-link-lol');
 
       if (!player) {
         banner.style.backgroundImage = fallbackBannerUrl ? `url('${fallbackBannerUrl}')` : '';
         lolCard.classList.add('hidden');
         lolEmpty.classList.remove('hidden');
+        lolOwnActions.classList.add('hidden');
+        lolLvlPill.classList.add('hidden');
         btnLinkLol.classList.toggle('hidden', !isOwnProfile);
         return;
       }
 
       lolEmpty.classList.add('hidden');
       lolCard.classList.remove('hidden');
+      lolOwnActions.classList.toggle('hidden', !isOwnProfile);
+      lolLvlPill.textContent = `Nivel ${(player.summoner_level || 0).toLocaleString('es-CL')}`;
+      lolLvlPill.classList.remove('hidden');
 
       const heroImg = document.getElementById('hero-bg-img');
       if (player.main_champ_id) {
@@ -2033,16 +2512,27 @@
     }
 
     // 10. NAVEGACIÓN ENTRE PESTAÑAS
-    async function switchTab(tab, autoLoadOwnProfile = true) {
+    async function openMyProfile() {
+      const targetId = activeProfile?.id || viewedProfileId || null;
+      if (targetId) {
+        await openPlayerProfile(targetId, true);
+      } else {
+        switchTab('perfil', false);
+        document.getElementById('perfil-content').classList.add('hidden');
+        document.getElementById('perfil-empty').classList.remove('hidden');
+      }
+    }
+
+    async function switchTab(tab, autoLoadProfile = true) {
       currentTab = tab;
       ['ranking', 'perfil'].forEach(t => {
         document.getElementById('screen-' + t).classList.add('hidden');
-        document.getElementById('tab-' + t).className = 'flex-1 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white transition-all';
+        document.getElementById('tab-' + t).className = 'flex-1 sm:flex-initial px-4 py-1.5 text-xs font-extrabold rounded-lg text-slate-400 hover:text-white transition-all';
       });
       document.getElementById('screen-' + tab).classList.remove('hidden');
-      document.getElementById('tab-' + tab).className = 'flex-1 py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 transition-all';
+      document.getElementById('tab-' + tab).className = 'flex-1 sm:flex-initial px-4 py-1.5 text-xs font-extrabold rounded-lg bg-amber-400 text-slate-950 transition-all';
 
-      if (tab === 'perfil' && autoLoadOwnProfile) {
+      if (tab === 'perfil' && autoLoadProfile) {
         const targetId = viewedProfileId || activeProfile?.id || null;
         if (targetId) {
           await openPlayerProfile(targetId, false);
@@ -2074,6 +2564,9 @@
           activeRiotPlayer = null;
           activeSteamAccount = null;
           viewedProfileId = null;
+          myFollowingIds = new Set();
+          myFollowerIds = new Set();
+          myFriendIds = new Set();
           showScreen('screen-auth');
         }
       });
